@@ -745,6 +745,43 @@
             }
         }, { once: true });
 
+        // ==================== OTP BOXES HELPERS ====================
+        function setupOtpBoxes() {
+            const boxes = document.querySelectorAll('.otp-box');
+            boxes.forEach((box, idx) => {
+                box.addEventListener('input', (e) => {
+                    const val = e.target.value.replace(/\D/g, '');
+                    e.target.value = val;
+                    if (val && idx < boxes.length - 1) {
+                        boxes[idx + 1].focus();
+                    }
+                });
+                box.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !box.value && idx > 0) {
+                        boxes[idx - 1].focus();
+                    }
+                });
+                box.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 4);
+                    pasted.split('').forEach((char, i) => {
+                        if (boxes[i]) boxes[i].value = char;
+                    });
+                    if (pasted.length > 0) {
+                        boxes[Math.min(pasted.length, boxes.length - 1)].focus();
+                    }
+                });
+            });
+        }
+
+        function clearOtpBoxes() {
+            document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+        }
+
+        function getEnteredOtp() {
+            return Array.from(document.querySelectorAll('.otp-box')).map(b => b.value.trim()).join('');
+        }
+
         // ==================== INITIALIZATION ====================
         window.addEventListener('DOMContentLoaded', () => {
             renderDemoAccountsList();
@@ -1075,50 +1112,6 @@
                 localStorage.setItem('otlob_dismissed_orders', JSON.stringify(dismissedOrderIds));
                 updateCustomerLiveTracker();
             }
-        }
-
-        function handleOwnerLogin(e) {
-            e.preventDefault();
-            const user = document.getElementById('owner-username').value.trim();
-            const pass = document.getElementById('owner-password').value.trim();
-
-            const matchedStore = stores.find(s => s.username === user && s.password === pass);
-            if (!matchedStore) {
-                openModal({
-                    title: 'خطأ في تسجيل الدخول',
-                    body: 'اسم المستخدم أو كلمة المرور غير صحيحة. يمكنك الضغط على "عرض البيانات" لمعرفة الحسابات المعتمدة.',
-                    type: 'error'
-                });
-                return;
-            }
-
-            currentStoreOwner = matchedStore;
-            sessionStorage.setItem('otlob_current_owner', JSON.stringify(currentStoreOwner));
-            enterStoreDashboard();
-        }
-
-        function logoutUser() {
-            currentCustomer = null;
-            currentStoreOwner = null;
-            cart = [];
-            activeStoreId = null;
-            sessionStorage.removeItem('otlob_current_customer');
-            sessionStorage.removeItem('otlob_current_owner');
-
-            document.getElementById('view-customer').classList.add('hidden');
-            document.getElementById('view-owner').classList.add('hidden');
-            document.getElementById('view-auth').classList.remove('hidden');
-            switchAuthMode('customer');
-        }
-
-        // ==================== CUSTOMER SHOPPING FLOW ====================
-        function enterCustomerApp() {
-            document.getElementById('view-auth').classList.add('hidden');
-            document.getElementById('view-owner').classList.add('hidden');
-            document.getElementById('view-customer').classList.remove('hidden');
-            document.getElementById('header-customer-name').textContent = `مرحباً، ${currentCustomer.fullName}`;
-            updateCartUI();
-            showStoresList();
         }
 
         function openStore(storeId) {
