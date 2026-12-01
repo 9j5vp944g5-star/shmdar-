@@ -634,8 +634,8 @@
                         category: 'chips',
                         name: 'دوريتوس حامض حار',
                         price: 5,
-                        imageUrl: 'https://m.media-amazon.com/images/I/71wF7Y27+GL._SL1500_.jpg',
-                        fallbackUrl: 'https://placehold.co/240x300/ffffff/15803d?text=%D7%93%D7%95%D7%A8%D7%99%D7%98%D7%95%D7%A1',
+                        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Doritos_Logo_%282013%29.svg/512px-Doritos_Logo_%282013%29.svg.png',
+                        bagStyle: 'doritos',
                         popular: true
                     },
                     {
@@ -643,8 +643,8 @@
                         category: 'chips',
                         name: 'تابوتشيبس طبيعي',
                         price: 5,
-                        imageUrl: 'https://www.strauss-group.co.il/wp-content/uploads/2021/05/tapuchips-natural-50g.png',
-                        fallbackUrl: 'https://placehold.co/240x300/ffffff/dc2626?text=%D7%AA%D7%A4%D7%95%D7%A6%D7%99%D7%A4%D7%A1',
+                        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Lay%27s_logo_2019.svg/512px-Lay%27s_logo_2019.svg.png',
+                        bagStyle: 'tapuchips',
                         popular: true
                     },
                     {
@@ -652,8 +652,8 @@
                         category: 'chips',
                         name: 'شيتوس كرانشي جبنة',
                         price: 5,
-                        imageUrl: 'https://www.strauss-group.co.il/wp-content/uploads/2021/05/cheetos-crunchy-cheese-70g.png',
-                        fallbackUrl: 'https://placehold.co/240x300/ffffff/ea580c?text=%D7%A6%D7%99%D7%98%D7%95%D7%A1',
+                        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Cheetos_logo.svg/512px-Cheetos_logo.svg.png',
+                        bagStyle: 'cheetos',
                         popular: true
                     },
                     {
@@ -661,8 +661,8 @@
                         category: 'chips',
                         name: 'بمبا أوسم 80 غم',
                         price: 5,
-                        imageUrl: 'https://images.openfoodfacts.org/images/products/729/000/006/6318/front_he.4.400.jpg',
-                        fallbackUrl: 'https://placehold.co/240x300/ffffff/f97316?text=%D7%91%D7%9E%D7%91%D7%94',
+                        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Osem_Logo.svg/512px-Osem_Logo.svg.png',
+                        bagStyle: 'bamba',
                         popular: true
                     },
                     {
@@ -670,25 +670,62 @@
                         category: 'chips',
                         name: 'بيسلي بمبا ميكس',
                         price: 5,
-                        imageUrl: 'https://images.openfoodfacts.org/images/products/729/010/657/3468/front_he.3.400.jpg',
-                        fallbackUrl: 'https://placehold.co/240x300/ffffff/1e293b?text=%D7%91%D7%99%D7%A1%D7%9C%D7%99+%D7%91%D7%9E%D7%91%D7%94',
+                        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Osem_Logo.svg/512px-Osem_Logo.svg.png',
+                        bagStyle: 'bissli_mix',
                         popular: true
                     }
                 ]
             }
         ];
 
-        // Load or initialize database (v7 key with real transparent-blended product photos)
-        let stores = JSON.parse(localStorage.getItem('otlob_stores_il_v7')) || DEFAULT_STORES;
-        let orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+        // ==================== PERSISTENT DEVICE STORAGE (LOCALSTORAGE + COOKIE BACKUP) ====================
+        function setPersistentData(key, valueObj) {
+            const jsonStr = JSON.stringify(valueObj);
+            try {
+                localStorage.setItem(key, jsonStr);
+            } catch (e) {}
+            try {
+                const encoded = encodeURIComponent(jsonStr);
+                document.cookie = `${key}=${encoded}; path=/; max-age=31536000; SameSite=Lax`;
+            } catch (e) {}
+        }
 
-        function saveStores() { localStorage.setItem('otlob_stores_il_v7', JSON.stringify(stores)); }
-        function saveOrders() { localStorage.setItem('otlob_orders_il', JSON.stringify(orders)); }
+        function getPersistentData(key) {
+            try {
+                const val = localStorage.getItem(key);
+                if (val && val !== 'null' && val !== 'undefined') {
+                    return JSON.parse(val);
+                }
+            } catch (e) {}
+            try {
+                const match = document.cookie.match(new RegExp('(^| )' + key + '=([^;]+)'));
+                if (match && match[2]) {
+                    return JSON.parse(decodeURIComponent(match[2]));
+                }
+            } catch (e) {}
+            return null;
+        }
 
-        // Persistent Session & App State Variables
-        let currentCustomer = JSON.parse(localStorage.getItem('otlob_session_customer')) || null;
-        let currentOwnerStore = JSON.parse(localStorage.getItem('otlob_session_owner')) || null;
-        let activeTrackedOrderId = localStorage.getItem('otlob_active_order_id') || null;
+        function removePersistentData(key) {
+            try {
+                localStorage.removeItem(key);
+            } catch (e) {}
+            try {
+                document.cookie = `${key}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+            } catch (e) {}
+        }
+
+        // Load or initialize database (v8 key with guaranteed visible chip pack visuals)
+        let stores = getPersistentData('otlob_stores_il_v8') || DEFAULT_STORES;
+        let orders = getPersistentData('otlob_orders_il') || [];
+
+        function saveStores() { setPersistentData('otlob_stores_il_v8', stores); }
+        function saveOrders() { setPersistentData('otlob_orders_il', orders); }
+
+        // Persistent Session & App State Variables (Saved permanently on device until explicit Logout)
+        let currentCustomer = getPersistentData('otlob_session_customer');
+        let currentOwnerStore = getPersistentData('otlob_session_owner');
+        let activeTrackedOrderId = getPersistentData('otlob_active_order_id');
         let lastKnownOrderStatus = null;
         let lastOwnerOrdersCount = 0;
 
@@ -894,7 +931,8 @@
 
             hideSmsBanner();
             currentCustomer = pendingCustomerData;
-            localStorage.setItem('otlob_session_customer', JSON.stringify(currentCustomer));
+            setPersistentData('otlob_session_customer', currentCustomer);
+            removePersistentData('otlob_session_owner');
             enterCustomerPortal();
         }
 
@@ -910,7 +948,8 @@
             }
 
             currentOwnerStore = matchedStore;
-            localStorage.setItem('otlob_session_owner', JSON.stringify(currentOwnerStore));
+            setPersistentData('otlob_session_owner', currentOwnerStore);
+            removePersistentData('otlob_session_customer');
             playStoreBellSound(false);
             enterStoreDashboard();
         }
@@ -920,8 +959,8 @@
             currentOwnerStore = null;
             cart = [];
             activeStoreId = null;
-            localStorage.removeItem('otlob_session_customer');
-            localStorage.removeItem('otlob_session_owner');
+            removePersistentData('otlob_session_customer');
+            removePersistentData('otlob_session_owner');
 
             document.getElementById('view-customer').classList.add('hidden');
             document.getElementById('view-owner').classList.add('hidden');
@@ -929,25 +968,92 @@
             switchAuthMode('customer');
             showToast('تم تسجيل الخروج بنجاح');
         }
+        // Helper: Render Guaranteed High-Detail Transparent Chip Bag Visuals (Matching Real Packs)
+        function renderProductVisual(prod) {
+            const bagConfigs = {
+                doritos: {
+                    grad1: '#15803d', grad2: '#052e16', accent: '#f97316',
+                    brand: 'עליית', title: 'דוריטוס', sub: 'חמוץ חריף',
+                    chipColor: '#f59e0b', chipShape: 'triangle'
+                },
+                tapuchips: {
+                    grad1: '#ef4444', grad2: '#991b1b', accent: '#facc15',
+                    brand: 'עליית', title: 'תפוצ׳יפס', sub: 'בטעם טבעי',
+                    chipColor: '#fde047', chipShape: 'round'
+                },
+                cheetos: {
+                    grad1: '#f97316', grad2: '#c2410c', accent: '#fde047',
+                    brand: 'עליית', title: 'צ׳יטוס', sub: 'CRUNCHY גבינה',
+                    chipColor: '#fb923c', chipShape: 'puff'
+                },
+                bamba: {
+                    grad1: '#fb923c', grad2: '#ea580c', accent: '#dc2626',
+                    brand: 'אסם', title: 'בַּמְבָּה', sub: 'חטיף בוטנים 80ג׳',
+                    chipColor: '#fcd34d', chipShape: 'puff'
+                },
+                bissli_mix: {
+                    grad1: '#1e3a8a', grad2: '#0f172a', accent: '#ef4444',
+                    brand: 'אסם', title: 'ביסלי במבה', sub: 'MIX 200ג׳',
+                    chipColor: '#f59e0b', chipShape: 'mix'
+                }
+            };
 
-        function enterCustomerPortal() {
-            document.getElementById('view-auth').classList.add('hidden');
-            document.getElementById('view-owner').classList.add('hidden');
-            document.getElementById('view-customer').classList.remove('hidden');
-            document.getElementById('header-customer-name').textContent = `أهلاً بك، ${currentCustomer.firstName}`;
+            const cfg = bagConfigs[prod.bagStyle] || bagConfigs.doritos;
+            const uid = `${prod.id}_${Math.floor(Math.random() * 10000)}`;
 
-            showStoresList();
-            syncCustomerLiveTracker(false);
-        }
-
-        // ==================== STORE LOGO SVG RENDERER ====================
-        function renderStoreLogoSVG(store) {
             return `
-                <div class="logo-float w-28 h-28 rounded-full bg-[#063729] text-white flex flex-col items-center justify-center shadow-lg border-4 border-emerald-50 mx-auto p-3">
-                    <span class="text-[10px] text-emerald-300 tracking-widest font-bold">دكانة</span>
-                    <span class="text-xl font-black tracking-tight mt-0.5 text-white">${store.logoTitle || 'البركة'}</span>
-                    <span class="w-8 h-0.5 bg-emerald-400/60 my-1 rounded-full"></span>
-                    <span class="text-[9px] text-emerald-200 font-semibold">${store.logoSub || 'مواد تموينية'}</span>
+                <div class="w-28 h-36 mx-auto flex items-center justify-center">
+                    <svg viewBox="0 0 140 180" class="w-full h-full drop-shadow-md overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="${cfg.grad1}"/>
+                                <stop offset="100%" stop-color="${cfg.grad2}"/>
+                            </linearGradient>
+                            <linearGradient id="shine_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+                                <stop offset="35%" stop-color="#ffffff" stop-opacity="0.04"/>
+                                <stop offset="75%" stop-color="#ffffff" stop-opacity="0.18"/>
+                                <stop offset="100%" stop-color="#000000" stop-opacity="0.2"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Realistic Crimped Chip Bag Body (Transparent Outside) -->
+                        <path d="M18,12 L122,12 C120,40 120,140 122,168 L18,168 C20,140 20,40 18,12 Z" fill="url(#bg_${uid})" />
+                        <!-- Top & Bottom Crimped Seals -->
+                        <rect x="17" y="9" width="106" height="7" rx="2" fill="${cfg.grad2}" />
+                        <rect x="17" y="164" width="106" height="7" rx="2" fill="${cfg.grad2}" />
+                        <!-- Glossy Foil Lighting -->
+                        <path d="M18,12 L122,12 C120,40 120,140 122,168 L18,168 C20,140 20,40 18,12 Z" fill="url(#shine_${uid})" />
+
+                        <!-- Top Brand Pill -->
+                        <rect x="48" y="22" width="44" height="15" rx="7.5" fill="#ffffff" opacity="0.95"/>
+                        <text x="70" y="33" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="900" font-size="10" fill="#dc2626">${cfg.brand}</text>
+
+                        <!-- Center Emblem & Product Name -->
+                        ${prod.bagStyle === 'doritos' ? `
+                            <polygon points="70,40 110,92 34,88" fill="#f97316" stroke="#fde047" stroke-width="2.5"/>
+                            <polygon points="70,46 102,88 40,85" fill="#090d16"/>
+                        ` : `
+                            <ellipse cx="70" cy="68" rx="43" ry="23" fill="${cfg.accent}" stroke="#ffffff" stroke-width="2"/>
+                        `}
+
+                        <text x="70" y="73" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="900" font-size="${prod.bagStyle === 'bissli_mix' ? '14' : '18'}" fill="${prod.bagStyle === 'tapuchips' ? '#b91c1c' : '#ffffff'}" stroke="#0f172a" stroke-width="0.6">${cfg.title}</text>
+                        <text x="70" y="98" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="10" fill="#fef08a">${cfg.sub}</text>
+
+                        <!-- Realistic Snacks Illustration at Bottom of Bag -->
+                        ${cfg.chipShape === 'triangle' ? `
+                            <polygon points="52,115 74,142 38,144" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+                            <polygon points="84,118 102,146 68,146" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+                        ` : cfg.chipShape === 'round' ? `
+                            <ellipse cx="56" cy="134" rx="18" ry="12" transform="rotate(-15 56 134)" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>
+                            <ellipse cx="82" cy="136" rx="19" ry="12" transform="rotate(12 82 136)" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+                        ` : `
+                            <circle cx="70" cy="132" r="22" fill="#ffffff" opacity="0.92" stroke="${cfg.accent}" stroke-width="2.5"/>
+                            <rect x="55" y="122" width="14" height="7" rx="3.5" transform="rotate(-20 55 122)" fill="#f59e0b"/>
+                            <rect x="70" y="120" width="15" height="7" rx="3.5" transform="rotate(15 70 120)" fill="#fbbf24"/>
+                            <rect x="60" y="134" width="16" height="7" rx="3.5" transform="rotate(10 60 134)" fill="#d97706"/>
+                        `}
+                    </svg>
                 </div>
             `;
         }
@@ -1266,7 +1372,7 @@
 
             activeTrackedOrderId = newOrder.id;
             lastKnownOrderStatus = 'preparing';
-            localStorage.setItem('otlob_active_order_id', activeTrackedOrderId);
+            setPersistentData('otlob_active_order_id', activeTrackedOrderId);
 
             cart = [];
             updateCartUI();
@@ -1287,7 +1393,7 @@
                 return;
             }
 
-            orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            orders = getPersistentData('otlob_orders_il') || [];
             const order = orders.find(o => o.id === activeTrackedOrderId);
             if (!order) {
                 document.getElementById('live-order-tracker').classList.add('hidden');
@@ -1335,7 +1441,7 @@
         function dismissCompletedTracker() {
             activeTrackedOrderId = null;
             lastKnownOrderStatus = null;
-            localStorage.removeItem('otlob_active_order_id');
+            removePersistentData('otlob_active_order_id');
             document.getElementById('live-order-tracker').classList.add('hidden');
             hideReadyBanner();
         }
@@ -1347,20 +1453,20 @@
             document.getElementById('view-owner').classList.remove('hidden');
 
             document.getElementById('owner-store-title').textContent = `لوحة تحكم: ${currentOwnerStore.name}`;
-            orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            orders = getPersistentData('otlob_orders_il') || [];
             const storeOrders = orders.filter(o => o.storeId === currentOwnerStore.id);
             lastOwnerOrdersCount = storeOrders.length;
             renderOwnerDashboard();
         }
 
         function refreshOwnerOrders() {
-            orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            orders = getPersistentData('otlob_orders_il') || [];
             renderOwnerDashboard();
             showToast('تم تحديث قائمة الطلبات');
         }
 
         function setOrderPrepTime(orderId, minutes) {
-            orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            orders = getPersistentData('otlob_orders_il') || [];
             const order = orders.find(o => o.id === orderId);
             if (!order) return;
 
@@ -1371,7 +1477,7 @@
         }
 
         function markOrderAsReady(orderId) {
-            orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            orders = getPersistentData('otlob_orders_il') || [];
             const order = orders.find(o => o.id === orderId);
             if (!order) return;
 
@@ -1478,7 +1584,7 @@
 
         // ==================== REAL-TIME SYNC POLLING ====================
         setInterval(() => {
-            const latestOrders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            const latestOrders = getPersistentData('otlob_orders_il') || [];
 
             if (currentOwnerStore) {
                 const storeOrders = latestOrders.filter(o => o.storeId === currentOwnerStore.id);
@@ -1500,15 +1606,26 @@
             }
         }, 2000);
 
-        // ==================== APP INITIALIZATION ====================
-        window.addEventListener('DOMContentLoaded', () => {
+        // ==================== APP INITIALIZATION (AUTO-RESTORE SESSION) ====================
+        function restoreSavedSession() {
             setupOtpBoxes();
-            if (currentOwnerStore) {
+            const savedOwner = getPersistentData('otlob_session_owner');
+            const savedCustomer = getPersistentData('otlob_session_customer');
+
+            if (savedOwner && savedOwner.id) {
+                currentOwnerStore = savedOwner;
                 enterStoreDashboard();
-            } else if (currentCustomer) {
+            } else if (savedCustomer && savedCustomer.fullName) {
+                currentCustomer = savedCustomer;
                 enterCustomerPortal();
             }
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', restoreSavedSession);
+        } else {
+            restoreSavedSession();
+        }
     </script>
 </body>
 </html>
