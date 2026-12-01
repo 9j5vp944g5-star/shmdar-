@@ -3,1305 +3,1342 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>שמדר טכנולוגיות בע"מ | نظام إدارة الورديات والماكينات</title>
+    <title>منصة اطلب - للتوصيل المحلي وإدارة المتاجر</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cairo (Arabic) & Heebo (Hebrew) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        cairo: ['Cairo', 'sans-serif'],
-                        heebo: ['Heebo', 'sans-serif'],
+                        sans: ['Cairo', 'sans-serif'],
                     },
                     colors: {
-                        obsidian: '#090D16',
-                        slateDark: '#111827',
-                        shamdarRed: '#E11D48',
-                        laserCyan: '#00E5FF',
-                        laserGreen: '#22C55E',
-                        kfoofBlue: '#3B82F6',
-                        vipGold: '#F59E0B',
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                        }
                     }
                 }
             }
         }
     </script>
-
     <style>
         body {
-            font-family: 'Cairo', 'Heebo', sans-serif;
-            background-color: #090D16;
-            color: #F8FAFC;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 15% 8%, rgba(225, 29, 72, 0.08) 0%, transparent 35%),
-                radial-gradient(circle at 85% 15%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 45%),
-                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
         }
-
-        .hebrew-font {
-            font-family: 'Heebo', sans-serif;
+        .sms-toast {
+            animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
-
-        .glass-card {
-            background: rgba(17, 24, 39, 0.78);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.7);
+        @keyframes slideDown {
+            from { transform: translate(-50%, -100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
         }
-
-        /* VIP Gold Card */
-        .vip-card {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(17, 24, 39, 0.9) 100%);
-            border: 1px solid rgba(245, 158, 11, 0.45);
-            box-shadow: 0 0 20px rgba(245, 158, 11, 0.12);
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
         }
-
-        /* Laser Window Glow & Beam Animation when 3/3 Active */
-        @keyframes laserSpark {
-            0%, 100% { opacity: 0.75; filter: drop-shadow(0 0 6px #4ade80); }
-            50% { opacity: 1; filter: drop-shadow(0 0 14px #22c55e); }
-        }
-        @keyframes beamSweep {
-            0% { transform: translateX(-18px); }
-            50% { transform: translateX(18px); }
-            100% { transform: translateX(-18px); }
-        }
-        .machine-active-laser .laser-window-glow {
-            animation: laserSpark 1.6s infinite ease-in-out;
-        }
-        .machine-active-laser .laser-head-beam {
-            animation: beamSweep 1.8s infinite ease-in-out;
-            opacity: 1 !important;
-        }
-
-        /* Bending Machine Active Glow */
-        @keyframes pressPulse {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(5px); }
-        }
-        .machine-active-kfoof .press-ram-moving {
-            animation: pressPulse 2.2s infinite ease-in-out;
-        }
-
-        /* Smooth Fade In */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(10px); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-up {
-            animation: fadeUp 0.35s ease-out forwards;
+        /* Store Card Animations & Horizontal Carousel */
+        .store-card-anim {
+            opacity: 0;
+            animation: cardPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
         }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #090D16; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #E11D48; }
+        .store-card-anim:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.12);
+        }
+        .store-card-anim:active {
+            transform: scale(0.97);
+        }
+        @keyframes cardPopIn {
+            0% { opacity: 0; transform: translateY(22px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .logo-float {
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .store-card-anim:hover .logo-float {
+            transform: scale(1.08) rotate(-2deg);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-rose-600 selection:text-white">
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <!-- Toast Notifications Container -->
-    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-    <!-- ========================================================= -->
-    <!-- WELCOME / LOGIN GATE OVERLAY                              -->
-    <!-- ========================================================= -->
-    <div id="login-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#090D16]/95 backdrop-blur-xl p-4 transition-all duration-500">
-        <div class="glass-card rounded-3xl max-w-md w-full p-7 sm:p-8 border border-rose-500/30 shadow-2xl shadow-rose-950/40 text-center animate-fade-up">
-            
-            <!-- Shamdar Embroidered Logo -->
-            <div class="inline-flex flex-col items-center justify-center bg-slate-950/90 px-6 py-4 rounded-3xl border border-rose-500/30 shadow-lg mb-6">
-                <svg class="w-16 h-16 mb-2" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="50" cy="50" r="44" stroke="#E11D48" stroke-width="7" stroke-linecap="round"/>
-                    <circle cx="50" cy="50" r="44" stroke="#FDA4AF" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
-                    <path d="M22 54 C22 33, 78 33, 78 54 L78 64 L58 64 L58 51 L43 51 L43 60 L22 60 Z" fill="#E11D48"/>
-                    <path d="M27 56 L39 56 L39 46 L62 46 L62 59 L73 59" stroke="#090D16" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <div class="hebrew-font text-3xl font-black tracking-tight text-[#E11D48]">שמדר</div>
-                <div class="hebrew-font text-xs font-extrabold text-white tracking-wider mt-0.5">טכנולוגיות בע"מ</div>
-            </div>
-
-            <h2 class="text-xl sm:text-2xl font-black text-white mb-1.5">أهلاً بك في نظام إدارة المحلكوت</h2>
-            <p class="text-xs sm:text-sm text-slate-400 mb-6">
-                مصنع شمدار تكنولوجيات — فرع عكا (<span class="hebrew-font text-slate-300">עכו</span>)
-            </p>
-
-            <form onsubmit="handleUserLogin(event)" class="space-y-4 text-right">
-                <div>
-                    <label for="username-input" class="block text-xs font-bold text-slate-300 mb-2">
-                        <i class="fa-solid fa-user-check text-rose-500 ml-1"></i>
-                        اكتب اسمك للدخول إلى الموقع:
-                    </label>
-                    <input type="text" id="username-input" required autocomplete="off"
-                           placeholder="مثال: أمجد، أمير، عبد..."
-                           class="w-full px-4 py-3.5 rounded-2xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/30 text-white font-bold text-sm sm:text-base placeholder-slate-500 focus:outline-none transition-all text-center">
-                </div>
-
-                <button type="submit"
-                        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-sm sm:text-base shadow-lg shadow-rose-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer">
-                    <span>دخول إلى النظام</span>
-                    <i class="fa-solid fa-arrow-left"></i>
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- TOP HEADER: שמדר טכנולוגיות בע"מ                          -->
-    <!-- ========================================================= -->
-    <header class="sticky top-0 z-40 glass-card border-b border-slate-800/90">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-            
-            <!-- Brand Identity: Custom Embroidered Red/White Shamdar Logo -->
-            <div class="flex items-center gap-3.5">
-                <!-- Embroidered Shamdar Logo SVG -->
-                <div class="relative flex items-center gap-3 bg-slate-950/90 px-3.5 py-2 rounded-2xl border border-rose-500/30 shadow-lg shadow-rose-950/30">
-                    <svg class="w-11 h-11 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="50" cy="50" r="44" stroke="#E11D48" stroke-width="7" stroke-linecap="round"/>
-                        <circle cx="50" cy="50" r="44" stroke="#FDA4AF" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
-                        <path d="M22 54 C22 33, 78 33, 78 54 L78 64 L58 64 L58 51 L43 51 L43 60 L22 60 Z" fill="#E11D48"/>
-                        <path d="M27 56 L39 56 L39 46 L62 46 L62 59 L73 59" stroke="#090D16" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <div class="leading-none text-right" dir="rtl">
-                        <div class="hebrew-font text-2xl sm:text-3xl font-black tracking-tight text-[#E11D48]" style="text-shadow: 0 2px 10px rgba(225,29,72,0.35);">
-                            שמדר
-                        </div>
-                        <div class="hebrew-font text-[11px] sm:text-xs font-extrabold text-white tracking-wider mt-0.5">
-                            טכנולוגיות בע"מ
-                        </div>
+    <!-- Interactive Simulated Phone SMS Notification Banner (Top of Screen) -->
+    <div id="sms-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] sms-toast">
+        <div class="bg-slate-900/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-2xl border border-slate-700/80">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md">
+                        <i class="fa-solid fa-comment-sms text-lg"></i>
                     </div>
-                </div>
-
-                <!-- Logged-in User Greeting & Factory Subtitle -->
-                <div class="border-r border-slate-800 pr-3.5">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs sm:text-sm font-black text-white">
-                            مرحباً، <span id="header-user-name" class="text-rose-400">زائر</span>
-                        </span>
-                        <button onclick="logoutUser()" title="تغيير الاسم"
-                                class="text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer">
-                            <i class="fa-solid fa-pen-to-square ml-0.5"></i> تغيير
-                        </button>
-                    </div>
-                    <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-                        إدارة المحلكوت • <span class="hebrew-font text-slate-300">מחלקת לייזר & כיפוף</span>
-                    </p>
-                </div>
-            </div>
-
-            <!-- Controls: Acre Israel Live Date/Time & WhatsApp Report -->
-            <div class="flex flex-wrap items-center gap-2.5">
-                
-                <!-- Acre, Israel Live Clock & Date -->
-                <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-slate-950/90 border border-cyan-500/30 shadow-inner">
-                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 text-[11px] font-black border border-cyan-500/30">
-                        <i class="fa-solid fa-location-dot text-rose-500"></i>
-                        <span>عكا</span>
-                        <span class="text-slate-500">|</span>
-                        <span class="hebrew-font">עכו</span>
-                    </div>
-                    <div class="text-right">
-                        <div id="acre-time" class="text-xs sm:text-sm font-mono font-black text-white tracking-wider" dir="ltr">--:--:--</div>
-                        <div id="acre-date" class="text-[10px] sm:text-[11px] font-bold text-slate-400">--/--/----</div>
-                    </div>
-                </div>
-
-                <!-- WhatsApp Shift Report Button -->
-                <button onclick="openReportModal()"
-                        class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer">
-                    <i class="fa-brands fa-whatsapp text-base"></i>
-                    <span>تقرير التوزيع</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- ========================================================= -->
-    <!-- MAIN CONTENT CONTAINER                                    -->
-    <!-- ========================================================= -->
-    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1">
-
-        <!-- DEPARTMENT SWITCHER (מחלקות) -->
-        <section class="mb-7">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <h2 class="text-sm font-bold text-slate-400 flex items-center gap-2">
-                    <i class="fa-solid fa-industry text-rose-500"></i>
-                    <span>اختر المحلكاه (<span class="hebrew-font text-slate-200">בחירת מחלקה</span>)</span>
-                </h2>
-
-                <!-- Quick Action Buttons -->
-                <div class="flex items-center gap-2">
-                    <button onclick="autoAssignCurrentDept()"
-                            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-extrabold transition-all cursor-pointer">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>توزيع تلقائي ذكي</span>
-                    </button>
-                    <button onclick="resetCurrentDept()"
-                            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-extrabold transition-all cursor-pointer">
-                        <i class="fa-solid fa-rotate-right"></i>
-                        <span>إعادة ضبط</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Two Department Tabs -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- TAB 1: מחלקת לייזר -->
-                <button id="tab-laser" onclick="switchDepartment('laser')"
-                        class="text-right p-4 sm:p-5 rounded-2xl transition-all duration-300 border-2 border-cyan-400 bg-gradient-to-br from-cyan-950/60 via-slate-900/90 to-slate-950 shadow-lg shadow-cyan-500/15 cursor-pointer">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-xl sm:text-2xl">
-                                <i class="fa-solid fa-crosshairs"></i>
-                            </div>
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="hebrew-font text-xl sm:text-2xl font-black text-white">מחלקת לייזר</span>
-                                    <span class="px-2.5 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold border border-cyan-400/30">
-                                        محلكاه الليزر
-                                    </span>
-                                </div>
-                                <p class="text-xs text-slate-400 mt-1">
-                                    ماكينتين (<span class="hebrew-font font-bold text-slate-300">לייזר 1</span> & <span class="hebrew-font font-bold text-slate-300">לייזר 2</span>) • 3 عمال لكل ماكينة
-                                </p>
-                            </div>
-                        </div>
-                        <div class="text-left shrink-0">
-                            <div id="badge-count-laser" class="text-lg sm:text-xl font-black text-cyan-400 font-mono">0 / 6</div>
-                            <span class="text-[11px] text-slate-400">عمال</span>
-                        </div>
-                    </div>
-                </button>
-
-                <!-- TAB 2: מחלקת כיפוף (الكفوف) -->
-                <button id="tab-kfoof" onclick="switchDepartment('kfoof')"
-                        class="text-right p-4 sm:p-5 rounded-2xl transition-all duration-300 border border-slate-800 bg-slate-900/60 hover:border-blue-500/50 cursor-pointer">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl sm:text-2xl">
-                                <i class="fa-solid fa-layer-group"></i>
-                            </div>
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="hebrew-font text-xl sm:text-2xl font-black text-white">מחלקת כיפוף</span>
-                                    <span class="px-2.5 py-0.5 rounded-lg bg-blue-500/15 text-blue-300 text-xs font-bold border border-blue-500/30">
-                                        محلكاه الكفوف
-                                    </span>
-                                </div>
-                                <p class="text-xs text-slate-400 mt-1">
-                                    ماكينة الثني CNC • طاقم 3 عمال مسجلين
-                                </p>
-                            </div>
-                        </div>
-                        <div class="text-left shrink-0">
-                            <div id="badge-count-kfoof" class="text-lg sm:text-xl font-black text-blue-400 font-mono">0 / 3</div>
-                            <span class="text-[11px] text-slate-400">عمال</span>
-                        </div>
-                    </div>
-                </button>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- VIEW 1: מחלקת לייזר (LASER DEPARTMENT)                    -->
-        <!-- ========================================================= -->
-        <div id="view-laser" class="animate-fade-up space-y-6">
-            
-            <!-- Two Laser Machines Side-by-Side -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                
-                <!-- MACHINE 1: לייזר 1 -->
-                <div id="card-laser1" class="glass-card rounded-3xl p-5 sm:p-6 border border-cyan-500/30 transition-all duration-300">
-                    <!-- Machine Top Title & Capacity -->
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-800/80">
-                        <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-cyan-500/25">
-                                01
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="hebrew-font text-2xl font-black text-white">לייזר 1</h3>
-                                    <span class="text-xs font-bold text-cyan-300 bg-cyan-950/90 px-2.5 py-0.5 rounded-md border border-cyan-500/30">ليزر واحد</span>
-                                </div>
-                                <p id="status-laser1" class="text-xs text-amber-400 mt-0.5 flex items-center gap-1.5 font-semibold">
-                                    <i class="fa-solid fa-clock"></i> بانتظار اكتمال الطاقم (3 عمال)
-                                </p>
-                            </div>
-                        </div>
-                        <div id="cap-laser1" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono font-black text-sm text-cyan-300">
-                            0 / 3
-                        </div>
-                    </div>
-
-                    <!-- Realistic Han's Laser G6020HF SVG Illustration -->
-                    <div class="my-4 bg-slate-950/70 rounded-2xl p-3 border border-slate-800/80 flex items-center justify-center">
-                        <svg id="svg-laser1" class="w-full max-w-md h-44" viewBox="0 0 460 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Floor Shadow -->
-                            <ellipse cx="230" cy="176" rx="205" ry="8" fill="#020617" opacity="0.85"/>
-                            <!-- Machine Leveling Feet -->
-                            <rect x="42" y="165" width="10" height="9" fill="#334155"/>
-                            <rect x="155" y="165" width="10" height="9" fill="#334155"/>
-                            <rect x="285" y="165" width="10" height="9" fill="#334155"/>
-                            <rect x="395" y="165" width="10" height="9" fill="#334155"/>
-                            
-                            <!-- Status Tower Light on Top (Turns Bright Green when 3/3) -->
-                            <rect x="196" y="14" width="6" height="14" fill="#64748B"/>
-                            <rect id="tower-laser1" x="194" y="4" width="10" height="11" rx="2" fill="#F59E0B"/>
-
-                            <!-- Rear Shuttle Table Extension (Right Side) -->
-                            <polygon points="390,122 448,128 448,154 390,158" fill="#1E3A8A"/>
-                            <polygon points="390,122 448,128 438,132 390,127" fill="#64748B"/>
-
-                            <!-- Main White Upper Canopy -->
-                            <path d="M26 42 L195 26 L402 48 L402 68 L195 52 L26 64 Z" fill="#F8FAFC"/>
-                            <!-- Main Deep Blue Body -->
-                            <path d="M26 64 L195 52 L402 68 L402 162 L195 166 L26 160 Z" fill="#1D4ED8"/>
-                            <!-- Darker Blue Shading on Side -->
-                            <path d="M195 52 L402 68 L402 162 L195 166 Z" fill="#1E3A8A"/>
-
-                            <!-- Side White Panel & Model G6020HF -->
-                            <polygon points="242,66 392,76 392,118 242,114" fill="#F1F5F9"/>
-                            <polygon points="204,63 238,65 238,114 204,113" fill="#0F172A"/>
-                            <text x="207" y="77" fill="#E2E8F0" font-size="7" font-weight="bold" font-family="monospace">G6020HF</text>
-                            <!-- Side Green Window -->
-                            <polygon class="laser-window-glow" points="210,84 232,85 232,106 210,105" fill="#4D7C0F" stroke="#84CC16" stroke-width="1"/>
-                            <text x="285" y="99" fill="#1E40AF" font-size="10" font-weight="900" font-family="sans-serif" letter-spacing="0.5">HAN'S LASER</text>
-
-                            <!-- Front Cabin Black Frame -->
-                            <polygon points="64,59 178,53 178,136 64,138" fill="#0F172A"/>
-                            <!-- Front Left Green Laser Viewing Window -->
-                            <polygon class="laser-window-glow" points="72,72 116,70 116,128 72,129" fill="#4D7C0F" stroke="#65A30D" stroke-width="1.5"/>
-                            <!-- Front Right Green Laser Viewing Window -->
-                            <polygon class="laser-window-glow" points="126,69 170,67 170,127 126,128" fill="#4D7C0F" stroke="#65A30D" stroke-width="1.5"/>
-                            
-                            <!-- Animated Laser Cutting Beam Inside Windows (Visible when 3/3) -->
-                            <g class="laser-head-beam" opacity="0">
-                                <line x1="94" y1="73" x2="94" y2="126" stroke="#A3E635" stroke-width="2.5"/>
-                                <circle cx="94" cy="118" r="4" fill="#FEF08A"/>
-                                <line x1="148" y1="70" x2="148" y2="125" stroke="#A3E635" stroke-width="2.5"/>
-                                <circle cx="148" cy="116" r="4" fill="#FEF08A"/>
-                            </g>
-
-                            <!-- Door Handles -->
-                            <rect x="118" y="75" width="2.5" height="46" rx="1" fill="#CBD5E1"/>
-                            <rect x="122" y="75" width="2.5" height="46" rx="1" fill="#CBD5E1"/>
-
-                            <!-- Front White Lower Doors -->
-                            <polygon points="64,138 178,136 178,163 64,161" fill="#E2E8F0"/>
-                            <line x1="121" y1="137" x2="121" y2="162" stroke="#94A3B8" stroke-width="1.5"/>
-
-                            <!-- Front Left Brand & LED Strip -->
-                            <text x="31" y="76" fill="#93C5FD" font-size="6.5" font-weight="bold" font-family="sans-serif">HAN'S LASER</text>
-                            <line x1="44" y1="86" x2="44" y2="144" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
-
-                            <!-- CNC Control Console Arm & Screen -->
-                            <rect x="172" y="112" width="16" height="8" rx="2" fill="#94A3B8"/>
-                            <rect x="148" y="88" width="34" height="24" rx="3" fill="#1E293B" stroke="#CBD5E1" stroke-width="2"/>
-                            <rect x="151" y="91" width="28" height="17" fill="#0284C7"/>
-                            <!-- Control Buttons Panel -->
-                            <rect x="146" y="114" width="36" height="9" rx="2" fill="#E2E8F0"/>
-                            <circle cx="152" cy="118.5" r="2" fill="#EF4444"/>
-                            <circle cx="158" cy="118.5" r="2" fill="#22C55E"/>
-                            <rect x="164" y="117" width="12" height="3" rx="1" fill="#475569"/>
-                        </svg>
-                    </div>
-
-                    <!-- 3 Worker Slots for לייזר 1 -->
-                    <div id="slots-laser1" class="space-y-2.5">
-                        <!-- Rendered by JS -->
-                    </div>
-                </div>
-
-                <!-- MACHINE 2: לייזר 2 -->
-                <div id="card-laser2" class="glass-card rounded-3xl p-5 sm:p-6 border border-cyan-500/30 transition-all duration-300">
-                    <!-- Machine Top Title & Capacity -->
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-800/80">
-                        <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-blue-500/25">
-                                02
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="hebrew-font text-2xl font-black text-white">לייזר 2</h3>
-                                    <span class="text-xs font-bold text-blue-300 bg-blue-950/90 px-2.5 py-0.5 rounded-md border border-blue-500/30">ليزر اثنين</span>
-                                </div>
-                                <p id="status-laser2" class="text-xs text-amber-400 mt-0.5 flex items-center gap-1.5 font-semibold">
-                                    <i class="fa-solid fa-clock"></i> بانتظار اكتمال الطاقم (3 عمال)
-                                </p>
-                            </div>
-                        </div>
-                        <div id="cap-laser2" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono font-black text-sm text-blue-300">
-                            0 / 3
-                        </div>
-                    </div>
-
-                    <!-- Realistic Han's Laser G6020HF SVG Illustration -->
-                    <div class="my-4 bg-slate-950/70 rounded-2xl p-3 border border-slate-800/80 flex items-center justify-center">
-                        <svg id="svg-laser2" class="w-full max-w-md h-44" viewBox="0 0 460 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Floor Shadow -->
-                            <ellipse cx="230" cy="176" rx="205" ry="8" fill="#020617" opacity="0.85"/>
-                            <!-- Machine Leveling Feet -->
-                            <rect x="42" y="165" width="10" height="9" fill="#334155"/>
-                            <rect x="155" y="165" width="10" height="9" fill="#334155"/>
-                            <rect x="285" y="165" width="10" height="9" fill="#334155"/>
-                            <rect x="395" y="165" width="10" height="9" fill="#334155"/>
-                            
-                            <!-- Status Tower Light on Top -->
-                            <rect x="196" y="14" width="6" height="14" fill="#64748B"/>
-                            <rect id="tower-laser2" x="194" y="4" width="10" height="11" rx="2" fill="#F59E0B"/>
-
-                            <!-- Rear Shuttle Table Extension -->
-                            <polygon points="390,122 448,128 448,154 390,158" fill="#1E3A8A"/>
-                            <polygon points="390,122 448,128 438,132 390,127" fill="#64748B"/>
-
-                            <!-- Main White Upper Canopy -->
-                            <path d="M26 42 L195 26 L402 48 L402 68 L195 52 L26 64 Z" fill="#F8FAFC"/>
-                            <!-- Main Deep Blue Body -->
-                            <path d="M26 64 L195 52 L402 68 L402 162 L195 166 L26 160 Z" fill="#1D4ED8"/>
-                            <!-- Darker Blue Shading on Side -->
-                            <path d="M195 52 L402 68 L402 162 L195 166 Z" fill="#1E3A8A"/>
-
-                            <!-- Side White Panel & Model G6020HF -->
-                            <polygon points="242,66 392,76 392,118 242,114" fill="#F1F5F9"/>
-                            <polygon points="204,63 238,65 238,114 204,113" fill="#0F172A"/>
-                            <text x="207" y="77" fill="#E2E8F0" font-size="7" font-weight="bold" font-family="monospace">G6020HF</text>
-                            <!-- Side Green Window -->
-                            <polygon class="laser-window-glow" points="210,84 232,85 232,106 210,105" fill="#4D7C0F" stroke="#84CC16" stroke-width="1"/>
-                            <text x="285" y="99" fill="#1E40AF" font-size="10" font-weight="900" font-family="sans-serif" letter-spacing="0.5">HAN'S LASER</text>
-
-                            <!-- Front Cabin Black Frame -->
-                            <polygon points="64,59 178,53 178,136 64,138" fill="#0F172A"/>
-                            <!-- Front Left Green Laser Viewing Window -->
-                            <polygon class="laser-window-glow" points="72,72 116,70 116,128 72,129" fill="#4D7C0F" stroke="#65A30D" stroke-width="1.5"/>
-                            <!-- Front Right Green Laser Viewing Window -->
-                            <polygon class="laser-window-glow" points="126,69 170,67 170,127 126,128" fill="#4D7C0F" stroke="#65A30D" stroke-width="1.5"/>
-                            
-                            <!-- Animated Laser Cutting Beam Inside Windows -->
-                            <g class="laser-head-beam" opacity="0">
-                                <line x1="94" y1="73" x2="94" y2="126" stroke="#A3E635" stroke-width="2.5"/>
-                                <circle cx="94" cy="118" r="4" fill="#FEF08A"/>
-                                <line x1="148" y1="70" x2="148" y2="125" stroke="#A3E635" stroke-width="2.5"/>
-                                <circle cx="148" cy="116" r="4" fill="#FEF08A"/>
-                            </g>
-
-                            <!-- Door Handles -->
-                            <rect x="118" y="75" width="2.5" height="46" rx="1" fill="#CBD5E1"/>
-                            <rect x="122" y="75" width="2.5" height="46" rx="1" fill="#CBD5E1"/>
-
-                            <!-- Front White Lower Doors -->
-                            <polygon points="64,138 178,136 178,163 64,161" fill="#E2E8F0"/>
-                            <line x1="121" y1="137" x2="121" y2="162" stroke="#94A3B8" stroke-width="1.5"/>
-
-                            <!-- Front Left Brand & LED Strip -->
-                            <text x="31" y="76" fill="#93C5FD" font-size="6.5" font-weight="bold" font-family="sans-serif">HAN'S LASER</text>
-                            <line x1="44" y1="86" x2="44" y2="144" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
-
-                            <!-- CNC Control Console Arm & Screen -->
-                            <rect x="172" y="112" width="16" height="8" rx="2" fill="#94A3B8"/>
-                            <rect x="148" y="88" width="34" height="24" rx="3" fill="#1E293B" stroke="#CBD5E1" stroke-width="2"/>
-                            <rect x="151" y="91" width="28" height="17" fill="#0284C7"/>
-                            <!-- Control Buttons Panel -->
-                            <rect x="146" y="114" width="36" height="9" rx="2" fill="#E2E8F0"/>
-                            <circle cx="152" cy="118.5" r="2" fill="#EF4444"/>
-                            <circle cx="158" cy="118.5" r="2" fill="#22C55E"/>
-                            <rect x="164" y="117" width="12" height="3" rx="1" fill="#475569"/>
-                        </svg>
-                    </div>
-
-                    <!-- 3 Worker Slots for לייזר 2 -->
-                    <div id="slots-laser2" class="space-y-2.5">
-                        <!-- Rendered by JS -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- Laser Department Worker Pool (6 Workers) -->
-            <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-800">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                     <div>
-                        <h3 class="text-lg font-black text-white flex items-center gap-2">
-                            <i class="fa-solid fa-users-gear text-cyan-400"></i>
-                            <span>طاقم عمال <span class="hebrew-font text-cyan-400">מחלקת לייזר</span> (6 عمال)</span>
-                        </h3>
-                        <p class="text-xs text-slate-400 mt-0.5">
-                            اضغط على <span class="hebrew-font font-bold text-cyan-300">לייזר 1</span> أو <span class="hebrew-font font-bold text-blue-300">לייזר 2</span> لتعيين العامل (الحد الأقصى 3 عمال فقط لكل ماكينة)
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-emerald-400">رسالة نصية SMS • الآن</span>
+                            <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded-full text-slate-300">Otlob</span>
+                        </div>
+                        <p class="text-xs text-slate-200 mt-1">
+                            كود التحقق الخاص بك للدخول إلى منصة اطلب هو:
+                            <strong id="sms-code-display" class="text-lg font-extrabold text-amber-400 tracking-widest mx-1"></strong>
                         </p>
                     </div>
-                    <span id="laser-unassigned-pill" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-xs font-bold text-slate-300 border border-slate-700">
-                        متاح للتوزيع: 6
-                    </span>
                 </div>
-
-                <!-- 6 Worker Cards -->
-                <div id="pool-laser" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Rendered by JS -->
-                </div>
-            </div>
-        </div>
-
-        <!-- ========================================================= -->
-        <!-- VIEW 2: מחלקת כיפוף (KFOOF / BENDING DEPARTMENT)          -->
-        <!-- ========================================================= -->
-        <div id="view-kfoof" class="hidden animate-fade-up space-y-6">
-            
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                
-                <!-- Left/Right: CNC Press Brake Machine Card (7 Cols) -->
-                <div id="card-kfoof-machine" class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 border border-blue-500/30 transition-all duration-300">
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-800/80">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-sky-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-500/25">
-                                <i class="fa-solid fa-compress"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="hebrew-font text-2xl font-black text-white">מכונת כיפוף CNC</h3>
-                                    <span class="text-xs font-bold text-blue-300 bg-blue-950/90 px-2.5 py-0.5 rounded-md border border-blue-500/30">ماكينة الكفوف</span>
-                                </div>
-                                <p id="status-kfoof" class="text-xs text-amber-400 mt-0.5 flex items-center gap-1.5 font-semibold">
-                                    <i class="fa-solid fa-clock"></i> بانتظار تعيين طاقم الكفوف
-                                </p>
-                            </div>
-                        </div>
-                        <div id="cap-kfoof" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono font-black text-sm text-blue-300">
-                            0 / 3
-                        </div>
-                    </div>
-
-                    <!-- Realistic CNC Press Brake (ماكينة الكفوف) SVG Illustration Matching Photo 2 -->
-                    <div class="my-5 bg-slate-950/75 rounded-2xl p-4 border border-slate-800/80 flex items-center justify-center">
-                        <svg id="svg-kfoof" class="w-full max-w-lg h-56" viewBox="0 0 500 230" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Floor Shadow -->
-                            <ellipse cx="250" cy="216" rx="220" ry="9" fill="#020617" opacity="0.85"/>
-                            
-                            <!-- Left Perforated White Safety Side Door (Matching Photo 2) -->
-                            <rect x="44" y="88" width="42" height="114" rx="2" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
-                            <!-- Perforation Dots Pattern -->
-                            <g fill="#64748B">
-                                <circle cx="54" cy="100" r="2"/><circle cx="65" cy="100" r="2"/><circle cx="76" cy="100" r="2"/>
-                                <circle cx="54" cy="112" r="2"/><circle cx="65" cy="112" r="2"/><circle cx="76" cy="112" r="2"/>
-                                <circle cx="54" cy="124" r="2"/><circle cx="65" cy="124" r="2"/><circle cx="76" cy="124" r="2"/>
-                                <circle cx="54" cy="136" r="2"/><circle cx="65" cy="136" r="2"/><circle cx="76" cy="136" r="2"/>
-                                <circle cx="54" cy="148" r="2"/><circle cx="65" cy="148" r="2"/><circle cx="76" cy="148" r="2"/>
-                                <circle cx="54" cy="160" r="2"/><circle cx="65" cy="160" r="2"/><circle cx="76" cy="160" r="2"/>
-                                <circle cx="54" cy="172" r="2"/><circle cx="65" cy="172" r="2"/><circle cx="76" cy="172" r="2"/>
-                                <circle cx="54" cy="184" r="2"/><circle cx="65" cy="184" r="2"/><circle cx="76" cy="184" r="2"/>
-                            </g>
-
-                            <!-- Right Safety Door & Blue Window -->
-                            <rect x="404" y="88" width="34" height="114" rx="2" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
-                            <rect x="412" y="98" width="16" height="65" rx="2" fill="#1D4ED8"/>
-
-                            <!-- CNC Control Arm on Far Right -->
-                            <path d="M404 42 L462 42 L462 66" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
-                            <rect x="438" y="64" width="46" height="36" rx="3" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
-                            <rect x="443" y="69" width="36" height="21" fill="#0EA5E9"/>
-                            <circle cx="472" cy="94" r="2.5" fill="#EF4444"/>
-
-                            <!-- Main Machine Frame: Upper White Header & Side Columns -->
-                            <rect x="86" y="18" width="318" height="192" rx="4" fill="#F8FAFC"/>
-                            <!-- Left & Right Hydraulic Cylinder Housings -->
-                            <rect x="86" y="18" width="56" height="78" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
-                            <rect x="348" y="18" width="56" height="78" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
-
-                            <!-- Signature Blue Upper Ram Panel (Moves slightly when staffed) -->
-                            <g class="press-ram-moving">
-                                <rect x="142" y="54" width="206" height="58" fill="#1D70B8"/>
-                                <rect x="86" y="96" width="318" height="18" fill="#1D70B8"/>
-                                <!-- Yellow Safety Strip -->
-                                <rect x="86" y="114" width="318" height="4" fill="#EAB308"/>
-                                <!-- Row of Black Clamping Dies / Fingers (الكفوف) -->
-                                <g fill="#0F172A">
-                                    <rect x="92" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="115" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="138" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="161" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="184" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="207" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="230" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="253" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="276" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="299" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="322" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="345" y="118" width="18" height="15" rx="1"/>
-                                    <rect x="368" y="118" width="18" height="15" rx="1"/>
-                                </g>
-                                <!-- Red Clamping Levers on Fingers -->
-                                <g fill="#EF4444">
-                                    <rect x="98" y="123" width="6" height="3"/><rect x="121" y="123" width="6" height="3"/>
-                                    <rect x="144" y="123" width="6" height="3"/><rect x="167" y="123" width="6" height="3"/>
-                                    <rect x="190" y="123" width="6" height="3"/><rect x="213" y="123" width="6" height="3"/>
-                                    <rect x="236" y="123" width="6" height="3"/><rect x="259" y="123" width="6" height="3"/>
-                                    <rect x="282" y="123" width="6" height="3"/><rect x="305" y="123" width="6" height="3"/>
-                                    <rect x="328" y="123" width="6" height="3"/><rect x="351" y="123" width="6" height="3"/>
-                                    <rect x="374" y="123" width="6" height="3"/>
-                                </g>
-                            </g>
-
-                            <!-- Steel Bending Bed & Linear Guide Rails -->
-                            <rect x="86" y="136" width="318" height="12" fill="#94A3B8"/>
-                            <rect x="86" y="148" width="318" height="8" fill="#475569"/>
-                            <!-- Front Support Brackets -->
-                            <rect x="108" y="146" width="12" height="14" rx="2" fill="#0F172A"/>
-                            <rect x="370" y="146" width="12" height="14" rx="2" fill="#0F172A"/>
-                            <!-- Lower White Base with Guide Rails -->
-                            <rect x="86" y="156" width="318" height="54" fill="#F1F5F9"/>
-                            <line x1="86" y1="168" x2="404" y2="168" stroke="#334155" stroke-width="2.5"/>
-                            <line x1="86" y1="178" x2="404" y2="178" stroke="#64748B" stroke-width="2"/>
-                            <!-- Green Linear Bearing Blocks -->
-                            <rect x="188" y="165" width="14" height="6" rx="1" fill="#16A34A"/>
-                            <rect x="218" y="165" width="14" height="6" rx="1" fill="#16A34A"/>
-                            <!-- Base Anchors -->
-                            <rect x="96" y="204" width="16" height="8" fill="#1E293B"/>
-                            <rect x="378" y="204" width="16" height="8" fill="#1E293B"/>
-                        </svg>
-                    </div>
-
-                    <!-- 3 Slots on Kfoof Machine -->
-                    <div id="slots-kfoof" class="space-y-2.5">
-                        <!-- Rendered by JS -->
-                    </div>
-                </div>
-
-                <!-- Kfoof Registered Crew Pool (5 Cols) -->
-                <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 flex flex-col justify-between">
-                    <div>
-                        <div class="pb-4 border-b border-slate-800/80 mb-5">
-                            <h3 class="text-lg font-black text-white flex items-center gap-2">
-                                <i class="fa-solid fa-user-shield text-blue-400"></i>
-                                <span>طاقم <span class="hebrew-font text-blue-400">מחלקת כיפוף</span> (الكفوف)</span>
-                            </h3>
-                            <p class="text-xs text-slate-400 mt-1">
-                                العمال المسجلون في قسم الكفوف — اضغط لتعيينهم على الماكينة
-                            </p>
-                        </div>
-
-                        <!-- 3 Kfoof Workers -->
-                        <div id="pool-kfoof" class="space-y-3.5">
-                            <!-- Rendered by JS -->
-                        </div>
-                    </div>
-
-                    <!-- Department Note Box -->
-                    <div class="mt-6 p-4 rounded-2xl bg-blue-950/30 border border-blue-500/20 text-xs text-slate-300 leading-relaxed">
-                        <div class="font-bold text-blue-300 mb-1 flex items-center gap-1.5">
-                            <i class="fa-solid fa-circle-info"></i>
-                            <span>ملاحظة التشغيل — שמדר טכנולוגיות</span>
-                        </div>
-                        يتم إشراف القسم بواسطة <strong class="text-amber-400">المنهيل شبابو</strong> بالتنسيق مع الفنيين <strong class="text-white">حجاب</strong> و <strong class="text-white">جواد</strong> لتجهيز قوالب الثني حسب أمر العمل.
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- WHATSAPP SHIFT REPORT MODAL                               -->
-    <!-- ========================================================= -->
-    <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="glass-card rounded-3xl max-w-lg w-full p-6 border border-slate-700 shadow-2xl animate-fade-up">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl">
-                        <i class="fa-brands fa-whatsapp"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-black text-white">تقرير توزيع العمال</h3>
-                        <p class="text-xs text-slate-400 hebrew-font">שמדר טכנולוגיות בע"מ • עכו</p>
-                    </div>
-                </div>
-                <button onclick="closeReportModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer">
+                <button type="button" onclick="hideSmsBanner()" class="text-slate-400 hover:text-white text-xs p-1">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-
-            <!-- Formatted Report Text Area -->
-            <div class="my-4">
-                <textarea id="report-textarea" readonly rows="11"
-                    class="w-full rounded-2xl bg-slate-950/90 border border-slate-800 p-4 text-xs sm:text-sm text-slate-200 font-cairo leading-relaxed focus:outline-none resize-none"></textarea>
-            </div>
-
-            <div class="flex items-center gap-3">
-                <button onclick="copyWhatsAppReport()"
-                        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/25 transition-all cursor-pointer">
-                    <i class="fa-regular fa-copy"></i>
-                    <span>نسخ التقرير للواتساب</span>
-                </button>
-                <button onclick="closeReportModal()"
-                        class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition-all cursor-pointer">
-                    إغلاق
+            <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">صالح لمرة واحدة</span>
+                <button type="button" onclick="autoFillOtp()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-copy"></i>
+                    <span>نسخ وتعبئة الكود تلقائياً</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- FOOTER                                                    -->
-    <!-- ========================================================= -->
-    <footer class="border-t border-slate-800/70 bg-slate-950/60 py-4 px-4 mt-8">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <div class="flex items-center gap-2">
-                <span class="hebrew-font font-bold text-rose-500">שמדר טכנולוגיות בע"מ</span>
-                <span>•</span>
-                <span>نظام توزيع العمال والماكينات الذكي</span>
+    <!-- Custom In-App Message / Toast Notification -->
+    <div id="app-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold border border-slate-700">
+            <i id="app-toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+            <span id="app-toast-msg"></span>
+        </div>
+    </div>
+
+    <!-- Custom Modal for Visa Error / Order Success -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl fade-in">
+            <div id="modal-icon-wrapper" class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl"></div>
+            <h3 id="modal-title" class="text-xl font-extrabold text-slate-900 mb-2"></h3>
+            <p id="modal-body" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+            <button type="button" onclick="closeModal()" id="modal-btn" class="w-full py-3 rounded-xl font-bold text-white transition shadow-md">
+                حسناً
+            </button>
+        </div>
+    </div>
+
+    <!-- Demo Store Credentials Helper Modal -->
+    <div id="demo-accounts-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-key text-brand-500"></i>
+                    بيانات دخول أصحاب المحلات المعتمدة
+                </h3>
+                <button type="button" onclick="toggleDemoAccountsModal(false)" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-            <div>
-                <span class="hebrew-font text-slate-400">מחלקת לייזר (לייזר 1 / לייזר 2) & מחלקת כיפוף</span>
+            <p class="text-xs text-slate-500 mb-4">يمكنك استخدام أي من الحسابات المعتمدة التالية لتجربة استقبال الطلبات في لوحة تحكم صاحب المحل:</p>
+            <div id="demo-accounts-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 1: AUTHENTICATION (CUSTOMER & STORE OWNER) ==================== -->
+    <main id="view-auth" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden fade-in">
+            <!-- Brand Header -->
+            <div class="bg-gradient-to-l from-brand-600 to-amber-500 p-7 text-center text-white relative">
+                <div class="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mx-auto mb-3 flex items-center justify-center shadow-inner">
+                    <i class="fa-solid fa-bag-shopping text-3xl text-white"></i>
+                </div>
+                <h1 class="text-3xl font-black tracking-tight">اطلب</h1>
+                <p class="text-brand-50 text-xs sm:text-sm mt-1 font-medium">كل دكاكين ومتاجر منطقتك بين إيديك</p>
+            </div>
+
+            <!-- Customer Step 1: Name, Family Name, Phone (+972) -->
+            <div id="auth-customer-step1" class="p-6 sm:p-8">
+                <h2 class="text-xl font-bold text-slate-800 mb-1">تسجيل دخول الزبائن</h2>
+                <p class="text-xs text-slate-500 mb-6">أدخل بياناتك لتصلك رسالة كود التأكيد وتبدأ التسوق</p>
+
+                <form onsubmit="handleCustomerSendOtp(event)" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">الاسم الأول</label>
+                            <input type="text" id="cust-fname" required placeholder="مثال: أحمد"
+                                class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم العائلة</label>
+                            <input type="text" id="cust-lname" required placeholder="مثال: محمود"
+                                class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم الهاتف المحمول</label>
+                        <div class="flex items-center rounded-xl bg-slate-50 border border-slate-200 focus-within:border-brand-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-500/20 overflow-hidden transition" dir="ltr">
+                            <div class="px-3.5 py-3 bg-slate-100 border-r border-slate-200 flex items-center gap-1.5 text-sm font-extrabold text-slate-700 select-none shrink-0">
+                                <span>🇮🇱</span>
+                                <span>+972</span>
+                            </div>
+                            <input type="tel" id="cust-phone" required placeholder="050-0000000" maxlength="11"
+                                class="w-full px-3.5 py-3 bg-transparent outline-none text-sm text-left font-bold tracking-wider text-slate-900">
+                            <span class="pr-3.5 text-slate-400">
+                                <i class="fa-solid fa-mobile-screen-button"></i>
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">سيصلك كود تحقق فوري من 4 أرقام لتأكيد الدخول</p>
+                    </div>
+
+                    <button type="submit" id="send-otp-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-brand-500/30 transition flex items-center justify-center gap-2 mt-2">
+                        <span>متابعة</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </form>
+
+                <!-- Small Store Owner Link at the Bottom -->
+                <div class="mt-7 pt-5 border-t border-slate-100 text-center">
+                    <button type="button" onclick="switchAuthMode('owner')" class="text-xs text-slate-500 hover:text-brand-600 font-semibold underline underline-offset-4 transition">
+                        تسجيل دخول لأصحاب المحلات
+                    </button>
+                </div>
+            </div>
+
+            <!-- Customer Step 2: OTP Verification (4 Digits) -->
+            <div id="auth-customer-step2" class="p-6 sm:p-8 hidden">
+                <button type="button" onclick="backToStep1()" class="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 mb-4">
+                    <i class="fa-solid fa-arrow-right"></i> تعديل رقم الهاتف
+                </button>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3">
+                    <i class="fa-solid fa-comment-sms text-xl"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800 mb-1">أدخل كود التحقق (4 أرقام)</h2>
+                <p class="text-xs text-slate-500 mb-5">تم إرسال كود التفعيل إلى الرقم <span id="display-phone-otp" class="font-bold text-slate-800" dir="ltr"></span></p>
+
+                <form onsubmit="handleVerifyOtp(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-2 text-center">رمز التحقق المكون من 4 أرقام</label>
+                        <div class="flex justify-center gap-3" dir="ltr">
+                            <input type="text" maxlength="1" inputmode="numeric" required class="otp-box w-14 h-14 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 outline-none text-center text-2xl font-extrabold transition">
+                            <input type="text" maxlength="1" inputmode="numeric" required class="otp-box w-14 h-14 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 outline-none text-center text-2xl font-extrabold transition">
+                            <input type="text" maxlength="1" inputmode="numeric" required class="otp-box w-14 h-14 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 outline-none text-center text-2xl font-extrabold transition">
+                            <input type="text" maxlength="1" inputmode="numeric" required class="otp-box w-14 h-14 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 outline-none text-center text-2xl font-extrabold transition">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="verify-otp-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-500/30 transition flex items-center justify-center gap-2">
+                        <span>تأكيد الكود والدخول للمتاجر</span>
+                        <i class="fa-solid fa-check"></i>
+                    </button>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <button type="button" onclick="resendOtp()" class="text-xs text-brand-600 hover:underline font-semibold">
+                        إعادة إرسال كود التحقق
+                    </button>
+                </div>
+            </div>
+
+            <!-- Store Owner Login (Pre-defined Credentials Only) -->
+            <div id="auth-store-owner" class="p-6 sm:p-8 hidden">
+                <button type="button" onclick="switchAuthMode('customer')" class="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 mb-4">
+                    <i class="fa-solid fa-arrow-right"></i> العودة لدخول الزبائن
+                </button>
+
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xl font-bold text-slate-800">بوابة أصحاب المحلات</h2>
+                    <button type="button" onclick="toggleDemoAccountsModal(true)" class="text-[11px] bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg font-bold hover:bg-amber-200 transition">
+                        عرض البيانات
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mb-5">أدخل اسم المستخدم وكلمة المرور المحددة لمتجرك</p>
+
+                <form onsubmit="handleOwnerLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المستخدم للمحل</label>
+                        <input type="text" id="owner-username" required placeholder="مثال: admin1"
+                            class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-slate-800 focus:bg-white outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+                        <input type="password" id="owner-password" required placeholder="••••"
+                            class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-slate-800 focus:bg-white outline-none text-sm">
+                    </div>
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-store"></i>
+                        <span>دخول لوحة تحكم المحل</span>
+                    </button>
+                </form>
             </div>
         </div>
-    </footer>
+    </main>
 
-    <!-- ========================================================= -->
-    <!-- JAVASCRIPT LOGIC                                          -->
-    <!-- ========================================================= -->
-    <script>
-        // 1. STATE & DATA DEFINITIONS
-        let activeDept = 'laser';
-        let currentUserName = '';
+    <!-- ==================== VIEW 2: CUSTOMER SHOPPING PORTAL ==================== -->
+    <div id="view-customer" class="hidden flex-1 flex flex-col">
+        <!-- Sticky Navbar -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+            <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="showStoresList()" class="flex items-center gap-2.5 text-right">
+                        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-bag-shopping text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="font-black text-xl text-slate-900 block leading-none">اطلب</span>
+                            <span id="header-customer-name" class="text-[11px] text-slate-500 font-medium"></span>
+                        </div>
+                    </button>
+                </div>
 
-        const laserWorkers = [
-            { id: 'amjad', name: 'أمجد', role: 'المسؤول', isLeader: true },
-            { id: 'amir', name: 'أمير', role: 'مشغل ليزر', isLeader: false },
-            { id: 'abed', name: 'عبد', role: 'مشغل ليزر', isLeader: false },
-            { id: 'nimer', name: 'نمر', role: 'مشغل ليزر', isLeader: false },
-            { id: 'hamoudi', name: 'حمودي', role: 'مشغل ليزر', isLeader: false },
-            { id: 'jay', name: 'چاي', role: 'مشغل ليزر', isLeader: false }
-        ];
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Cart Button -->
+                    <button type="button" onclick="openCartSection()" class="relative bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="hidden sm:inline">السلة</span>
+                        <span id="cart-badge" class="bg-brand-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-extrabold">0</span>
+                    </button>
 
-        const kfoofWorkers = [
-            { id: 'shababo', name: 'المنهيل شبابو', role: 'المسؤول / המנהל', isLeader: true },
-            { id: 'hijab', name: 'حجاب', role: 'فني ثني وكفوف', isLeader: false },
-            { id: 'jawad', name: 'جواد', role: 'فني ثني وكفوف', isLeader: false }
-        ];
+                    <!-- Logout -->
+                    <button type="button" onclick="logoutUser()" title="تسجيل الخروج" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 flex items-center justify-center transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
 
-        // Assignments State
-        const assignments = {
-            laser1: [], // Max 3 IDs
-            laser2: [], // Max 3 IDs
-            kfoof: []   // Max 3 IDs
-        };
-
-        // 2. USER LOGIN & LOGOUT GATE
-        function handleUserLogin(event) {
-            event.preventDefault();
-            const input = document.getElementById('username-input');
-            const name = input.value.trim();
-            if (!name) return;
-
-            currentUserName = name;
-            document.getElementById('header-user-name').textContent = currentUserName;
-
-            const overlay = document.getElementById('login-overlay');
-            overlay.style.opacity = '0';
-            overlay.style.pointerEvents = 'none';
-            setTimeout(() => {
-                overlay.classList.add('hidden');
-            }, 400);
-
-            showToast(`أهلاً وسهلاً بك يا ${currentUserName} في مصنع שמדר`, 'success');
-        }
-
-        function logoutUser() {
-            const overlay = document.getElementById('login-overlay');
-            const input = document.getElementById('username-input');
-            input.value = currentUserName;
-            overlay.classList.remove('hidden');
-            overlay.style.pointerEvents = 'auto';
-            setTimeout(() => {
-                overlay.style.opacity = '1';
-                input.focus();
-            }, 10);
-        }
-
-        // 3. LIVE DIGITAL CLOCK & DATE FOR ACRE, ISRAEL (Asia/Jerusalem)
-        function updateAcreClock() {
-            const now = new Date();
+        <!-- Customer Main Content Area -->
+        <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
             
-            // Live time in Israel (Acre)
-            const timeStr = now.toLocaleTimeString('en-GB', {
-                timeZone: 'Asia/Jerusalem',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false
-            });
+            <!-- SUB-VIEW 2A: STORES DIRECTORY -->
+            <section id="cust-stores-section" class="fade-in">
+                <div class="flex items-end justify-between mb-6">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">اختر المتجر أو الدكان</h2>
+                        <p class="text-sm text-slate-500 mt-1">تصفح المتاجر القريبة منك واطلب احتياجاتك بسهولة</p>
+                    </div>
+                    <span class="text-xs font-bold text-slate-400 hidden sm:inline-flex items-center gap-1">
+                        <i class="fa-solid fa-hand-pointer text-brand-500"></i> اضغط على المتجر للتسوق
+                    </span>
+                </div>
 
-            // Live date in Israel (Acre)
-            const dateStr = now.toLocaleDateString('ar-EG', {
-                timeZone: 'Asia/Jerusalem',
-                weekday: 'short',
-                year: 'numeric',
-                month: 'numeric',
-                day: 'numeric'
-            });
+                <!-- Modern Store Cards Grid / Horizontal Swipeable Row on Mobile -->
+                <div id="stores-grid" class="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 overflow-x-auto pb-4 pt-2 px-1 snap-x snap-mandatory no-scrollbar"></div>
+            </section>
 
-            const timeEl = document.getElementById('acre-time');
-            const dateEl = document.getElementById('acre-date');
-            if (timeEl) timeEl.textContent = timeStr;
-            if (dateEl) dateEl.textContent = dateStr;
+            <!-- SUB-VIEW 2B: STORE PRODUCTS -->
+            <section id="cust-products-section" class="hidden fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <button type="button" onclick="showStoresList()" class="bg-white border border-slate-200 hover:bg-slate-50 px-4 py-2 rounded-xl text-sm font-bold text-slate-700 flex items-center gap-2 shadow-sm transition">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <span>العودة للمتاجر</span>
+                    </button>
+
+                    <div id="active-store-banner" class="flex items-center gap-3 bg-white px-4 py-2 rounded-2xl border border-slate-200 shadow-sm"></div>
+                </div>
+
+                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+                <!-- Floating Bottom Bar when cart has items -->
+                <div id="floating-cart-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-lg bg-slate-900 text-white p-3.5 rounded-2xl shadow-2xl hidden items-center justify-between z-20">
+                    <div class="flex items-center gap-3">
+                        <span id="floating-cart-count" class="bg-brand-500 text-white w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm">0</span>
+                        <div>
+                            <span class="text-xs text-slate-300 block">إجمالي السلة</span>
+                            <span id="floating-cart-total" class="font-extrabold text-base">0 ₪</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openCartSection()" class="bg-brand-600 hover:bg-brand-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+                        <span>عرض السلة والدفع</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- SUB-VIEW 2C: CART & CHECKOUT -->
+            <section id="cust-checkout-section" class="hidden fade-in max-w-2xl mx-auto">
+                <button type="button" onclick="backFromCheckout()" class="bg-white border border-slate-200 hover:bg-slate-50 px-4 py-2 rounded-xl text-sm font-bold text-slate-700 flex items-center gap-2 shadow-sm mb-5 transition">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>متابعة التسوق</span>
+                </button>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-900">سلة المشتريات والدفع</h2>
+                            <p id="checkout-store-name" class="text-xs text-brand-600 font-bold mt-0.5"></p>
+                        </div>
+                        <button type="button" onclick="clearCart()" class="text-xs text-red-500 hover:underline font-semibold">إفراغ السلة</button>
+                    </div>
+
+                    <!-- Cart Items -->
+                    <div id="cart-items-container" class="p-6 divide-y divide-slate-100"></div>
+
+                    <!-- Checkout Summary & Payment Methods -->
+                    <div id="checkout-payment-box" class="p-6 bg-slate-50 border-t border-slate-200">
+                        <div class="flex justify-between items-center text-sm text-slate-600 mb-2">
+                            <span>المجموع الفرعي</span>
+                            <span id="summary-subtotal" class="font-bold">0 ₪</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm text-slate-600 mb-3">
+                            <span>رسوم التوصيل</span>
+                            <span class="font-bold text-emerald-600">مجاني</span>
+                        </div>
+                        <div class="flex justify-between items-center text-lg font-extrabold text-slate-900 pt-3 border-t border-slate-200 mb-6">
+                            <span>الإجمالي النهائي</span>
+                            <span id="summary-total" class="text-brand-600">0 ₪</span>
+                        </div>
+
+                        <label class="block text-sm font-extrabold text-slate-800 mb-3">اختر طريقة الدفع:</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                            <!-- Cash Option -->
+                            <button type="button" id="pay-cash-btn" onclick="selectPaymentMethod('cash')"
+                                class="p-4 rounded-2xl border-2 border-brand-600 bg-brand-50/70 text-right flex items-center gap-3 transition">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-money-bill-wave text-lg"></i>
+                                </div>
+                                <div>
+                                    <span class="font-extrabold text-slate-900 block text-sm">دفع نقدي (كاش)</span>
+                                    <span class="text-[11px] text-slate-500">الدفع عند استلام الطلب</span>
+                                </div>
+                            </button>
+
+                            <!-- Visa Option (Triggers Unavailable Alert) -->
+                            <button type="button" id="pay-visa-btn" onclick="handleVisaClick()"
+                                class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-right flex items-center gap-3 transition">
+                                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                                    <i class="fa-brands fa-cc-visa text-xl"></i>
+                                </div>
+                                <div>
+                                    <span class="font-extrabold text-slate-900 block text-sm">بطاقة فيزا (Visa)</span>
+                                    <span class="text-[11px] text-slate-500">الدفع الإلكتروني بالبطاقة</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <button type="button" onclick="submitOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-4 rounded-2xl shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2 text-base">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>تأكيد وإرسال الطلب الآن</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== VIEW 3: STORE OWNER DASHBOARD ==================== -->
+    <div id="view-owner" class="hidden flex-1 flex flex-col bg-slate-100">
+        <!-- Owner Top Navbar -->
+        <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+            <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-store text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 id="owner-store-title" class="font-extrabold text-base sm:text-lg leading-tight">لوحة تحكم المتجر</h1>
+                        <span class="text-[11px] text-slate-400">إدارة الطلبات الواردة مباشرة</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="refreshOwnerOrders()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span class="hidden sm:inline">تحديث</span>
+                    </button>
+                    <button type="button" onclick="logoutUser()" class="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>خروج</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-xs text-slate-500 font-semibold block">إجمالي الطلبات</span>
+                    <span id="stat-total-orders" class="text-2xl font-black text-slate-900 mt-1 block">0</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-xs text-slate-500 font-semibold block">طلبات قيد الانتظار</span>
+                    <span id="stat-pending-orders" class="text-2xl font-black text-amber-600 mt-1 block">0</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-xs text-slate-500 font-semibold block">إجمالي المبيعات</span>
+                    <span id="stat-total-revenue" class="text-2xl font-black text-emerald-600 mt-1 block">0 ₪</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-bell text-brand-600"></i>
+                    <span>الطلبات الواردة لمتجرك</span>
+                </h2>
+                <span class="text-xs text-slate-500">تصل الطلبات فور إرسالها من الزبون</span>
+            </div>
+
+            <!-- Orders List -->
+            <div id="owner-orders-list" class="space-y-4"></div>
+        </main>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // ==================== INITIAL DATA & STATE ====================
+        const DEFAULT_STORES = [
+            {
+                id: 'store_1',
+                name: 'سوبرماركت البركة',
+                location: 'جديدة المكر - الشارع الرئيسي',
+                category: 'مواد غذائية وتموين',
+                openHours: 'حتى 23:00',
+                reviewsCount: '+200',
+                rating: '4.9',
+                logoType: 'emerald',
+                logoTitle: 'البركة',
+                logoSub: 'سوبرماركت ومواد تموينية',
+                icon: 'fa-basket-shopping',
+                color: 'bg-emerald-600',
+                username: 'admin1',
+                password: '1234',
+                products: [
+                    { id: 'p101', name: 'حليب طازج كامل الدسم 1 لتر', price: 7, emoji: '🥛', desc: 'حليب طازج مبستر يومياً' },
+                    { id: 'p102', name: 'كرتونة بيض بلدي (30 حبة)', price: 32, emoji: '🥚', desc: 'بيض طازج حجم كبير' },
+                    { id: 'p103', name: 'زيت زيتون بكر ممتاز 1 لتر', price: 45, emoji: '🫒', desc: 'عصرة أولى على البارد' },
+                    { id: 'p104', name: 'أرز بسمتي فاخر 5 كغم', price: 38, emoji: '🍚', desc: 'حبة طويلة ممتازة' },
+                    { id: 'p105', name: 'جبنة بيضاء نابلسية 500 غم', price: 22, emoji: '🧀', desc: 'طازجة وقليلة الملوحة' },
+                    { id: 'p106', name: 'صندوق مياه معدنية (12 عبوة)', price: 15, emoji: '💧', desc: 'عبوات 500 مل' }
+                ]
+            },
+            {
+                id: 'store_2',
+                name: 'مخبز وحلويات السلطان',
+                location: 'الجديدة - الشارع الرئيسي',
+                category: 'مخبوزات وحلويات شرقية',
+                openHours: '24 ساعة',
+                reviewsCount: '+150',
+                rating: '4.8',
+                logoType: 'gold',
+                logoTitle: 'مخبز السلطان',
+                logoSub: 'Sweets & Bakery',
+                icon: 'fa-bread-slice',
+                color: 'bg-amber-600',
+                username: 'admin2',
+                password: '1234',
+                products: [
+                    { id: 'p201', name: 'ربطة خبز طابون طازج', price: 8, emoji: '🫓', desc: 'مخبوز على الحجر ساخن' },
+                    { id: 'p202', name: 'كيلو كنافة نابلسية خشنة', price: 48, emoji: '🥮', desc: 'بالجبنة العكاوية والقطر' },
+                    { id: 'p203', name: 'مناقيش زعتر بلدي (4 قطع)', price: 16, emoji: '🥙', desc: 'بزيت الزيتون والسمسم' },
+                    { id: 'p204', name: 'بقلاوة مشكلة بالفستق 500 غم', price: 35, emoji: '🍯', desc: 'مقرمشة بالسمن البلدي' }
+                ]
+            },
+            {
+                id: 'store_3',
+                name: 'ملحمة ومشاوي الأقصى',
+                location: 'عكا - قرب الدوار',
+                category: 'لحوم طازجة ودواجن',
+                openHours: 'حتى 21:00',
+                reviewsCount: '+85',
+                rating: '4.9',
+                logoType: 'dark-green',
+                logoTitle: 'الأقصى',
+                logoSub: 'ملحمة ومشاوي طازجة',
+                icon: 'fa-drumstick-bite',
+                color: 'bg-rose-600',
+                username: 'admin3',
+                password: '1234',
+                products: [
+                    { id: 'p301', name: 'كيلو لحم خروف بلدي مفروم', price: 75, emoji: '🥩', desc: 'طازج يفرم عند الطلب' },
+                    { id: 'p302', name: 'كيلو صدر دجاج فيليه منظف', price: 34, emoji: '🍗', desc: 'شرائح طازجة بدون عظم' },
+                    { id: 'p303', name: 'كيلو كباب متبل جاهز للشوي', price: 68, emoji: '🍢', desc: 'خلطة المحل الخاصة' },
+                    { id: 'p304', name: 'دجاجة كاملة طازجة (1.5 كغم)', price: 28, emoji: '🐓', desc: 'مغسولة ومقطعة حسب الرغبة' }
+                ]
+            },
+            {
+                id: 'store_4',
+                name: 'خضار وفواكه الطازج',
+                location: 'المكر - حي الورود',
+                category: 'خضار وفواكه طازجة',
+                openHours: 'حتى 22:00',
+                reviewsCount: '+60',
+                rating: '4.7',
+                logoType: 'light',
+                logoTitle: 'الطازج',
+                logoSub: 'Fresh Market',
+                icon: 'fa-apple-whole',
+                color: 'bg-lime-600',
+                username: 'admin4',
+                password: '1234',
+                products: [
+                    { id: 'p401', name: 'بندورة بلدية حمراء (2 كغم)', price: 10, emoji: '🍅', desc: 'قطف اليوم طازجة' },
+                    { id: 'p402', name: 'خيار بلدي مقرمش (2 كغم)', price: 11, emoji: '🥒', desc: 'طازج وممتاز للسلطة' },
+                    { id: 'p403', name: 'موز مستورد درجة أولى (1 كغم)', price: 8, emoji: '🍌', desc: 'ناضج وحلو المذاق' },
+                    { id: 'p404', name: 'تفاح أحمر سكري (1.5 كغم)', price: 14, emoji: '🍎', desc: 'مقرمش وطازج' }
+                ]
+            }
+        ];
+
+        // Load or initialize database (v2 key to load enriched store card details cleanly)
+        let stores = JSON.parse(localStorage.getItem('otlob_stores_il_v2')) || DEFAULT_STORES;
+        let orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+
+        function saveStores() { localStorage.setItem('otlob_stores_il_v2', JSON.stringify(stores)); }
+        function saveOrders() { localStorage.setItem('otlob_orders_il', JSON.stringify(orders)); }
+
+        // App Runtime State
+        let generatedOtp = '';
+        let pendingCustomer = null;
+        let currentCustomer = JSON.parse(sessionStorage.getItem('otlob_current_customer')) || null;
+        let currentStoreOwner = JSON.parse(sessionStorage.getItem('otlob_current_owner')) || null;
+        let activeStoreId = null;
+        let cart = [];
+        let selectedPayment = 'cash';
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDemoAccountsList();
+            setupOtpBoxes();
+            if (currentCustomer) {
+                enterCustomerApp();
+            } else if (currentStoreOwner) {
+                enterStoreDashboard();
+            }
+        });
+
+        function setupOtpBoxes() {
+            const boxes = document.querySelectorAll('.otp-box');
+            boxes.forEach((box, index) => {
+                box.addEventListener('input', (e) => {
+                    e.target.value = e.target.value.replace(/[^0-9]/g, '');
+                    if (e.target.value && index < boxes.length - 1) {
+                        boxes[index + 1].focus();
+                    }
+                });
+                box.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                        boxes[index - 1].focus();
+                    }
+                });
+                box.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '').slice(0, 4);
+                    pasted.split('').forEach((char, i) => {
+                        if (boxes[i]) boxes[i].value = char;
+                    });
+                    if (pasted.length > 0) {
+                        boxes[Math.min(pasted.length - 1, 3)].focus();
+                    }
+                });
+            });
         }
-        setInterval(updateAcreClock, 1000);
-        updateAcreClock();
 
-        // 4. DEPARTMENT TAB SWITCHING
-        function switchDepartment(dept) {
-            activeDept = dept;
-            const tabLaser = document.getElementById('tab-laser');
-            const tabKfoof = document.getElementById('tab-kfoof');
-            const viewLaser = document.getElementById('view-laser');
-            const viewKfoof = document.getElementById('view-kfoof');
+        function getEnteredOtp() {
+            return Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
+        }
 
-            if (dept === 'laser') {
-                tabLaser.className = "text-right p-4 sm:p-5 rounded-2xl transition-all duration-300 border-2 border-cyan-400 bg-gradient-to-br from-cyan-950/60 via-slate-900/90 to-slate-950 shadow-lg shadow-cyan-500/15 cursor-pointer";
-                tabKfoof.className = "text-right p-4 sm:p-5 rounded-2xl transition-all duration-300 border border-slate-800 bg-slate-900/60 hover:border-blue-500/50 cursor-pointer";
-                viewLaser.classList.remove('hidden');
-                viewKfoof.classList.add('hidden');
+        function clearOtpBoxes() {
+            document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+        }
+
+        // Real-time sync across browser tabs
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'otlob_orders_il') {
+                orders = JSON.parse(e.newValue) || [];
+                if (currentStoreOwner) {
+                    renderOwnerDashboard();
+                    showToast('وصل طلب جديد لمتجرك الآن!', 'fa-bell text-emerald-400');
+                }
+            }
+        });
+
+        // ==================== UI HELPERS ====================
+        function showToast(msg, iconClass = 'fa-circle-check text-emerald-400') {
+            const toast = document.getElementById('app-toast');
+            document.getElementById('app-toast-msg').textContent = msg;
+            document.getElementById('app-toast-icon').className = `fa-solid ${iconClass} text-base`;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        function openModal({ title, body, type = 'success', btnText = 'حسناً' }) {
+            const modal = document.getElementById('custom-modal');
+            const iconWrap = document.getElementById('modal-icon-wrapper');
+            const btn = document.getElementById('modal-btn');
+
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = body;
+            btn.textContent = btnText;
+
+            if (type === 'error') {
+                iconWrap.className = 'w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl bg-red-100 text-red-600';
+                iconWrap.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+                btn.className = 'w-full py-3 rounded-xl font-bold text-white transition shadow-md bg-red-600 hover:bg-red-700';
             } else {
-                tabKfoof.className = "text-right p-4 sm:p-5 rounded-2xl transition-all duration-300 border-2 border-blue-400 bg-gradient-to-br from-blue-950/60 via-slate-900/90 to-slate-950 shadow-lg shadow-blue-500/15 cursor-pointer";
-                tabLaser.className = "text-right p-4 sm:p-5 rounded-2xl transition-all duration-300 border border-slate-800 bg-slate-900/60 hover:border-cyan-500/50 cursor-pointer";
-                viewKfoof.classList.remove('hidden');
-                viewLaser.classList.add('hidden');
+                iconWrap.className = 'w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl bg-emerald-100 text-emerald-600';
+                iconWrap.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                btn.className = 'w-full py-3 rounded-xl font-bold text-white transition shadow-md bg-emerald-600 hover:bg-emerald-700';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function toggleDemoAccountsModal(show) {
+            const modal = document.getElementById('demo-accounts-modal');
+            if (show) {
+                renderDemoAccountsList();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
             }
         }
 
-        // 5. ASSIGN & REMOVE WORKERS (WITH STRICT 3-WORKER CAP)
-        function assignLaserWorker(workerId, targetMachine) {
-            // Remove from both laser machines first if already assigned
-            assignments.laser1 = assignments.laser1.filter(id => id !== workerId);
-            assignments.laser2 = assignments.laser2.filter(id => id !== workerId);
+        function renderDemoAccountsList() {
+            const list = document.getElementById('demo-accounts-list');
+            list.innerHTML = stores.map(s => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                    <div>
+                        <span class="font-bold text-slate-900 block">${s.name}</span>
+                        <span class="text-slate-500">المستخدم: <strong class="text-brand-600">${s.username}</strong> | المرور: <strong class="text-brand-600">${s.password}</strong></span>
+                    </div>
+                    <button type="button" onclick="quickFillOwner('${s.username}', '${s.password}')" class="bg-slate-900 text-white px-2.5 py-1.5 rounded-lg font-bold hover:bg-slate-700 transition">
+                        تعبئة
+                    </button>
+                </div>
+            `).join('');
+        }
 
-            // Check strict max 3 limit
-            if (assignments[targetMachine].length >= 3) {
-                showToast('⚠️ الحد الأقصى 3 عمال فقط لكل ماكينة ليزر!', 'warning');
+        function quickFillOwner(user, pass) {
+            switchAuthMode('owner');
+            document.getElementById('owner-username').value = user;
+            document.getElementById('owner-password').value = pass;
+            toggleDemoAccountsModal(false);
+        }
+
+        // ==================== AUTHENTICATION FLOW ====================
+        function switchAuthMode(mode) {
+            hideSmsBanner();
+            document.getElementById('auth-customer-step1').classList.add('hidden');
+            document.getElementById('auth-customer-step2').classList.add('hidden');
+            document.getElementById('auth-store-owner').classList.add('hidden');
+
+            if (mode === 'owner') {
+                document.getElementById('auth-store-owner').classList.remove('hidden');
+            } else {
+                document.getElementById('auth-customer-step1').classList.remove('hidden');
+            }
+        }
+
+        function handleCustomerSendOtp(e) {
+            e.preventDefault();
+            const fname = document.getElementById('cust-fname').value.trim();
+            const lname = document.getElementById('cust-lname').value.trim();
+            let rawPhone = document.getElementById('cust-phone').value.trim().replace(/[\s\-()]/g, '');
+
+            if (rawPhone.length < 9) {
+                showToast('الرجاء إدخال رقم هاتف محلي صحيح (مثال: 050-0000000)', 'fa-circle-exclamation text-red-400');
                 return;
             }
 
-            assignments[targetMachine].push(workerId);
-            const worker = laserWorkers.find(w => w.id === workerId);
-            const machineLabel = targetMachine === 'laser1' ? 'לייזר 1' : 'לייזר 2';
-            showToast(`تم تعيين ${worker.name} على ${machineLabel}`, 'success');
+            const formattedLocal = rawPhone.startsWith('0') ? rawPhone.substring(1) : rawPhone;
+            const fullPhone = `+972-${formattedLocal}`;
 
-            if (assignments[targetMachine].length === 3) {
-                triggerMiniConfetti();
-            }
-            renderAll();
+            pendingCustomer = { fname, lname, fullName: `${fname} ${lname}`, phone: fullPhone };
+            triggerSimulatedSms();
+
+            document.getElementById('display-phone-otp').textContent = fullPhone;
+            document.getElementById('auth-customer-step1').classList.add('hidden');
+            document.getElementById('auth-customer-step2').classList.remove('hidden');
+            clearOtpBoxes();
+            document.querySelector('.otp-box').focus();
         }
 
-        function removeLaserWorker(workerId, machineKey) {
-            assignments[machineKey] = assignments[machineKey].filter(id => id !== workerId);
-            renderAll();
+        function triggerSimulatedSms() {
+            generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+            document.getElementById('sms-code-display').textContent = generatedOtp;
+            const banner = document.getElementById('sms-banner');
+            banner.classList.remove('hidden');
         }
 
-        function toggleKfoofWorker(workerId) {
-            if (assignments.kfoof.includes(workerId)) {
-                assignments.kfoof = assignments.kfoof.filter(id => id !== workerId);
-            } else {
-                if (assignments.kfoof.length >= 3) {
-                    showToast('⚠️ الحد الأقصى 3 عمال في قسم الكفوف!', 'warning');
-                    return;
-                }
-                assignments.kfoof.push(workerId);
-                const worker = kfoofWorkers.find(w => w.id === workerId);
-                showToast(`تم تعيين ${worker.name} في מחלקת כיפוף`, 'success');
-                if (assignments.kfoof.length === 3) {
-                    triggerMiniConfetti();
-                }
-            }
-            renderAll();
+        function hideSmsBanner() {
+            document.getElementById('sms-banner').classList.add('hidden');
         }
 
-        // 6. SMART AUTO-ASSIGN & RESET
-        function autoAssignCurrentDept() {
-            if (activeDept === 'laser') {
-                // Shuffle workers for fun variety while keeping 3 & 3
-                const shuffled = [...laserWorkers].sort(() => Math.random() - 0.5);
-                assignments.laser1 = shuffled.slice(0, 3).map(w => w.id);
-                assignments.laser2 = shuffled.slice(3, 6).map(w => w.id);
-                showToast('✨ تم توزيع الـ 6 عمال تلقائياً (3 على לייזר 1 و 3 على לייזר 2)', 'success');
-                triggerMiniConfetti();
-            } else {
-                assignments.kfoof = kfoofWorkers.map(w => w.id);
-                showToast('✨ تم تعيين كامل طاقم الكفوف بنجاح', 'success');
-                triggerMiniConfetti();
-            }
-            renderAll();
-        }
-
-        function resetCurrentDept() {
-            if (activeDept === 'laser') {
-                assignments.laser1 = [];
-                assignments.laser2 = [];
-                showToast('تم تفريغ ماكينات الليزر', 'info');
-            } else {
-                assignments.kfoof = [];
-                showToast('تم تفريغ ماكينة الكفوف', 'info');
-            }
-            renderAll();
-        }
-
-        // 7. RENDER UI FUNCTIONS
-        function renderAll() {
-            renderLaserDepartment();
-            renderKfoofDepartment();
-            updateCounters();
-        }
-
-        function updateCounters() {
-            const totalLaser = assignments.laser1.length + assignments.laser2.length;
-            document.getElementById('badge-count-laser').textContent = `${totalLaser} / 6`;
-            document.getElementById('laser-unassigned-pill').textContent = `متاح للتوزيع: ${6 - totalLaser}`;
-            document.getElementById('badge-count-kfoof').textContent = `${assignments.kfoof.length} / 3`;
-        }
-
-        function renderLaserDepartment() {
-            ['laser1', 'laser2'].forEach(machineKey => {
-                const list = assignments[machineKey];
-                const isFull = list.length === 3;
-                const card = document.getElementById(`card-${machineKey}`);
-                const statusEl = document.getElementById(`status-${machineKey}`);
-                const capEl = document.getElementById(`cap-${machineKey}`);
-                const towerEl = document.getElementById(`tower-${machineKey}`);
-                const slotsEl = document.getElementById(`slots-${machineKey}`);
-
-                capEl.textContent = `${list.length} / 3`;
-
-                if (isFull) {
-                    card.classList.add('machine-active-laser', 'border-emerald-400/70', 'shadow-lg', 'shadow-emerald-500/10');
-                    card.classList.remove('border-cyan-500/30');
-                    statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span class="text-emerald-400">الماكينة جاهزة وتعمل بكامل الطاقم (3/3)</span>`;
-                    capEl.className = "px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 font-mono font-black text-sm text-emerald-300";
-                    if (towerEl) towerEl.setAttribute('fill', '#22C55E');
-                } else {
-                    card.classList.remove('machine-active-laser', 'border-emerald-400/70', 'shadow-lg', 'shadow-emerald-500/10');
-                    card.classList.add('border-cyan-500/30');
-                    statusEl.innerHTML = `<i class="fa-solid fa-clock"></i> بانتظار اكتمال الطاقم (متبقي ${3 - list.length})`;
-                    capEl.className = "px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono font-black text-sm text-cyan-300";
-                    if (towerEl) towerEl.setAttribute('fill', '#F59E0B');
-                }
-
-                // Render 3 Slots
-                let slotsHTML = '';
-                for (let i = 0; i < 3; i++) {
-                    const workerId = list[i];
-                    if (workerId) {
-                        const w = laserWorkers.find(item => item.id === workerId);
-                        slotsHTML += `
-                            <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl ${w.isLeader ? 'vip-card' : 'bg-slate-900/90 border border-slate-700/80'} transition-all">
-                                <div class="flex items-center gap-3">
-                                    <span class="w-7 h-7 rounded-xl ${w.isLeader ? 'bg-amber-500 text-slate-950' : 'bg-cyan-500/20 text-cyan-300'} font-black text-xs flex items-center justify-center">
-                                        ${w.isLeader ? '<i class="fa-solid fa-crown"></i>' : (i + 1)}
-                                    </span>
-                                    <div>
-                                        <div class="text-sm font-black text-white flex items-center gap-2">
-                                            <span>${w.name}</span>
-                                            ${w.isLeader ? '<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40">المسؤول</span>' : ''}
-                                        </div>
-                                    </div>
-                                </div>
-                                <button onclick="removeLaserWorker('${w.id}', '${machineKey}')" title="إزالة من الماكينة"
-                                        class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
-                                    <i class="fa-solid fa-xmark text-xs"></i>
-                                </button>
-                            </div>
-                        `;
-                    } else {
-                        slotsHTML += `
-                            <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl border border-dashed border-slate-700/80 bg-slate-950/40 text-slate-500 text-xs">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="w-7 h-7 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center font-mono text-[11px]">0${i + 1}</span>
-                                    <span>مكان شاغر — اختر عاملاً من القائمة بالأسفل</span>
-                                </div>
-                                <i class="fa-solid fa-user-plus text-slate-600"></i>
-                            </div>
-                        `;
-                    }
-                }
-                slotsEl.innerHTML = slotsHTML;
+        function autoFillOtp() {
+            const boxes = document.querySelectorAll('.otp-box');
+            generatedOtp.split('').forEach((digit, idx) => {
+                if (boxes[idx]) boxes[idx].value = digit;
             });
-
-            // Render 6 Workers Pool
-            const poolEl = document.getElementById('pool-laser');
-            poolEl.innerHTML = laserWorkers.map(w => {
-                const inL1 = assignments.laser1.includes(w.id);
-                const inL2 = assignments.laser2.includes(w.id);
-                const isAssigned = inL1 || inL2;
-
-                return `
-                    <div class="p-4 rounded-2xl transition-all ${w.isLeader ? 'vip-card' : 'bg-slate-900/80 border border-slate-800'} ${isAssigned ? 'ring-1 ring-emerald-500/40' : ''}">
-                        <div class="flex items-center justify-between mb-3">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl ${w.isLeader ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950' : 'bg-slate-800 text-cyan-300 border border-slate-700'} flex items-center justify-center font-black text-base">
-                                    ${w.isLeader ? '<i class="fa-solid fa-crown"></i>' : w.name.charAt(0)}
-                                </div>
-                                <div>
-                                    <div class="font-black text-white text-sm sm:text-base flex items-center gap-1.5">
-                                        <span>${w.name}</span>
-                                    </div>
-                                    <div class="text-[11px] ${w.isLeader ? 'text-amber-300 font-bold' : 'text-slate-400'}">
-                                        ${w.role}
-                                    </div>
-                                </div>
-                            </div>
-                            ${isAssigned ? `
-                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hebrew-font">
-                                    ${inL1 ? 'לייזר 1' : 'לייזר 2'}
-                                </span>
-                            ` : `
-                                <span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-800 text-slate-400">غير موزع</span>
-                            `}
-                        </div>
-
-                        <!-- Machine Assignment Buttons -->
-                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
-                            <button onclick="assignLaserWorker('${w.id}', 'laser1')"
-                                    class="py-2 px-3 rounded-xl font-heebo font-extrabold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer
-                                    ${inL1 ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25' : 'bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'}">
-                                <i class="fa-solid fa-crosshairs text-[10px]"></i>
-                                <span>לייזר 1</span>
-                            </button>
-                            <button onclick="assignLaserWorker('${w.id}', 'laser2')"
-                                    class="py-2 px-3 rounded-xl font-heebo font-extrabold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer
-                                    ${inL2 ? 'bg-blue-500 text-white shadow-md shadow-blue-500/25' : 'bg-slate-800/90 hover:bg-blue-500/20 text-blue-300 border border-blue-500/30'}">
-                                <i class="fa-solid fa-crosshairs text-[10px]"></i>
-                                <span>לייזר 2</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            hideSmsBanner();
+            showToast('تم نسخ وتعبئة الكود، اضغط تأكيد الكود', 'fa-check text-emerald-400');
         }
 
-        function renderKfoofDepartment() {
-            const list = assignments.kfoof;
-            const isFull = list.length === 3;
-            const card = document.getElementById('card-kfoof-machine');
-            const statusEl = document.getElementById('status-kfoof');
-            const capEl = document.getElementById('cap-kfoof');
-            const slotsEl = document.getElementById('slots-kfoof');
+        function resendOtp() {
+            if (pendingCustomer) {
+                triggerSimulatedSms();
+                showToast('تم إرسال كود تحقق جديد إلى هاتفك');
+            }
+        }
 
-            capEl.textContent = `${list.length} / 3`;
+        function backToStep1() {
+            hideSmsBanner();
+            document.getElementById('auth-customer-step2').classList.add('hidden');
+            document.getElementById('auth-customer-step1').classList.remove('hidden');
+        }
 
-            if (list.length > 0) {
-                card.classList.add('machine-active-kfoof');
+        function handleVerifyOtp(e) {
+            e.preventDefault();
+            const entered = getEnteredOtp();
+            if (entered === generatedOtp) {
+                hideSmsBanner();
+                currentCustomer = pendingCustomer;
+                sessionStorage.setItem('otlob_current_customer', JSON.stringify(currentCustomer));
+                enterCustomerApp();
+                showToast(`أهلاً بك ${currentCustomer.fname} في منصة اطلب!`, 'fa-circle-check text-emerald-400');
             } else {
-                card.classList.remove('machine-active-kfoof');
+                showToast('كود التحقق غير صحيح، تأكد من الرسالة أعلى الشاشة', 'fa-circle-xmark text-red-400');
+            }
+        }
+
+        function handleOwnerLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('owner-username').value.trim();
+            const pass = document.getElementById('owner-password').value.trim();
+
+            const matchedStore = stores.find(s => s.username === user && s.password === pass);
+            if (!matchedStore) {
+                openModal({
+                    title: 'خطأ في تسجيل الدخول',
+                    body: 'اسم المستخدم أو كلمة المرور غير صحيحة. يمكنك الضغط على "عرض البيانات" لمعرفة الحسابات المعتمدة.',
+                    type: 'error'
+                });
+                return;
             }
 
-            if (isFull) {
-                card.classList.add('border-emerald-400/70', 'shadow-lg', 'shadow-emerald-500/10');
-                card.classList.remove('border-blue-500/30');
-                statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span class="text-emerald-400">ماكينة الكفوف جاهزة بكامل الطاقم (3/3)</span>`;
-                capEl.className = "px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 font-mono font-black text-sm text-emerald-300";
-            } else {
-                card.classList.remove('border-emerald-400/70', 'shadow-lg', 'shadow-emerald-500/10');
-                card.classList.add('border-blue-500/30');
-                statusEl.innerHTML = `<i class="fa-solid fa-clock"></i> معين حالياً ${list.length} من 3 عمال`;
-                capEl.className = "px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono font-black text-sm text-blue-300";
-            }
+            currentStoreOwner = matchedStore;
+            sessionStorage.setItem('otlob_current_owner', JSON.stringify(currentStoreOwner));
+            enterStoreDashboard();
+        }
 
-            // Render 3 Slots on Kfoof Machine
-            let slotsHTML = '';
-            for (let i = 0; i < 3; i++) {
-                const workerId = list[i];
-                if (workerId) {
-                    const w = kfoofWorkers.find(item => item.id === workerId);
-                    slotsHTML += `
-                        <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl ${w.isLeader ? 'vip-card' : 'bg-slate-900/90 border border-slate-700/80'}">
-                            <div class="flex items-center gap-3">
-                                <span class="w-7 h-7 rounded-xl ${w.isLeader ? 'bg-amber-500 text-slate-950' : 'bg-blue-500/20 text-blue-300'} font-black text-xs flex items-center justify-center">
-                                    ${w.isLeader ? '<i class="fa-solid fa-crown"></i>' : (i + 1)}
-                                </span>
-                                <div>
-                                    <div class="text-sm font-black text-white flex items-center gap-2">
-                                        <span>${w.name}</span>
-                                        ${w.isLeader ? '<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40">المسؤول</span>' : ''}
-                                    </div>
-                                </div>
-                            </div>
-                            <button onclick="toggleKfoofWorker('${w.id}')" title="إزالة من الماكينة"
-                                    class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
-                                <i class="fa-solid fa-xmark text-xs"></i>
-                            </button>
-                        </div>
-                    `;
-                } else {
-                    slotsHTML += `
-                        <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl border border-dashed border-slate-700/80 bg-slate-950/40 text-slate-500 text-xs">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-7 h-7 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center font-mono text-[11px]">0${i + 1}</span>
-                                <span>مكان شاغر على ماكينة الكفوف</span>
-                            </div>
-                            <i class="fa-solid fa-user-plus text-slate-600"></i>
-                        </div>
-                    `;
-                }
-            }
-            slotsEl.innerHTML = slotsHTML;
+        function logoutUser() {
+            currentCustomer = null;
+            currentStoreOwner = null;
+            cart = [];
+            activeStoreId = null;
+            sessionStorage.removeItem('otlob_current_customer');
+            sessionStorage.removeItem('otlob_current_owner');
 
-            // Render Kfoof Pool
-            const poolEl = document.getElementById('pool-kfoof');
-            poolEl.innerHTML = kfoofWorkers.map(w => {
-                const isAssigned = list.includes(w.id);
+            document.getElementById('view-customer').classList.add('hidden');
+            document.getElementById('view-owner').classList.add('hidden');
+            document.getElementById('view-auth').classList.remove('hidden');
+            switchAuthMode('customer');
+        }
+
+        // ==================== CUSTOMER SHOPPING FLOW ====================
+        function enterCustomerApp() {
+            document.getElementById('view-auth').classList.add('hidden');
+            document.getElementById('view-owner').classList.add('hidden');
+            document.getElementById('view-customer').classList.remove('hidden');
+            document.getElementById('header-customer-name').textContent = `مرحباً، ${currentCustomer.fullName}`;
+            updateCartUI();
+            showStoresList();
+        }
+
+        function openStore(storeId) {
+            activeStoreId = storeId;
+            const store = stores.find(s => s.id === storeId);
+            if (!store) return;
+
+            document.getElementById('cust-stores-section').classList.add('hidden');
+            document.getElementById('cust-checkout-section').classList.add('hidden');
+            document.getElementById('cust-products-section').classList.remove('hidden');
+
+            document.getElementById('active-store-banner').innerHTML = `
+                <div class="w-9 h-9 rounded-xl ${store.color} text-white flex items-center justify-center">
+                    <i class="fa-solid ${store.icon}"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-sm text-slate-900 leading-none">${store.name}</h3>
+                    <span class="text-[11px] text-slate-500">${store.category}</span>
+                </div>
+            `;
+
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = store.products.map(prod => {
+                const inCart = cart.find(c => c.product.id === prod.id);
+                const qty = inCart ? inCart.qty : 0;
+
                 return `
-                    <div onclick="toggleKfoofWorker('${w.id}')"
-                         class="p-4 rounded-2xl transition-all cursor-pointer flex items-center justify-between
-                         ${w.isLeader ? 'vip-card' : 'bg-slate-900/85 border border-slate-800 hover:border-blue-500/40'}
-                         ${isAssigned ? 'ring-2 ring-emerald-400/60' : ''}">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-11 h-11 rounded-xl ${w.isLeader ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950' : 'bg-blue-500/20 text-blue-300 border border-blue-500/30'} flex items-center justify-center font-black text-base">
-                                ${w.isLeader ? '<i class="fa-solid fa-crown"></i>' : w.name.charAt(0)}
-                            </div>
-                            <div>
-                                <div class="font-black text-white text-base">${w.name}</div>
-                                <div class="text-xs ${w.isLeader ? 'text-amber-300 font-bold' : 'text-slate-400'}">${w.role}</div>
-                            </div>
-                        </div>
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
                         <div>
-                            ${isAssigned ? `
-                                <span class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs flex items-center gap-1.5">
-                                    <i class="fa-solid fa-check"></i> معيّن
-                                </span>
+                            <div class="w-full h-28 rounded-2xl bg-slate-50 flex items-center justify-center text-5xl mb-4 select-none">
+                                ${prod.emoji}
+                            </div>
+                            <h4 class="font-extrabold text-slate-900 text-base">${prod.name}</h4>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${prod.desc}</p>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-lg font-black text-brand-600">${prod.price} <small class="text-xs font-bold">₪</small></span>
+                            
+                            ${qty === 0 ? `
+                                <button type="button" onclick="addToCart('${store.id}', '${prod.id}')" class="bg-slate-900 hover:bg-brand-600 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-plus"></i> أضف للسلة
+                                </button>
                             ` : `
-                                <span class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white font-bold text-xs transition-colors">
-                                    + تعيين
-                                </span>
+                                <div class="flex items-center gap-2 bg-brand-50 border border-brand-200 px-2 py-1 rounded-xl">
+                                    <button type="button" onclick="changeQty('${prod.id}', 1)" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold flex items-center justify-center">+</button>
+                                    <span class="font-extrabold text-sm text-slate-900 w-5 text-center">${qty}</span>
+                                    <button type="button" onclick="changeQty('${prod.id}', -1)" class="w-7 h-7 rounded-lg bg-white text-slate-700 border border-slate-200 font-bold flex items-center justify-center">-</button>
+                                </div>
                             `}
                         </div>
                     </div>
                 `;
             }).join('');
+
+            updateCartUI();
         }
 
-        // 8. WHATSAPP REPORT MODAL & CLIPBOARD COPY
-        function generateReportText() {
-            const now = new Date();
-            const acreDate = now.toLocaleDateString('ar-EG', {
-                timeZone: 'Asia/Jerusalem',
-                weekday: 'long',
-                year: 'numeric',
-                month: 'numeric',
-                day: 'numeric'
-            });
-            const acreTime = now.toLocaleTimeString('en-GB', {
-                timeZone: 'Asia/Jerusalem',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: false
-            });
+        function addToCart(storeId, productId) {
+            if (cart.length > 0 && cart[0].storeId !== storeId) {
+                cart = [];
+                showToast('تم تفريغ السلة السابقة لبدء طلب من هذا المتجر', 'fa-info-circle text-amber-400');
+            }
 
-            const getNames = (ids, source) => {
-                if (!ids.length) return '• لا يوجد عمال معينين بعد';
-                return ids.map((id, idx) => {
-                    const w = source.find(item => item.id === id);
-                    return `  ${idx + 1}. ${w.name}${w.isLeader ? ' 👑 (المسؤول)' : ''}`;
-                }).join('\n');
+            const store = stores.find(s => s.id === storeId);
+            const product = store.products.find(p => p.id === productId);
+            const existing = cart.find(item => item.product.id === productId);
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ storeId, product, qty: 1 });
+            }
+
+            showToast(`تمت إضافة "${product.name}" إلى السلة`);
+            openStore(storeId);
+        }
+
+        function changeQty(productId, delta) {
+            const idx = cart.findIndex(item => item.product.id === productId);
+            if (idx === -1) return;
+
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+
+            updateCartUI();
+            if (!document.getElementById('cust-products-section').classList.contains('hidden') && activeStoreId) {
+                openStore(activeStoreId);
+            } else if (!document.getElementById('cust-checkout-section').classList.contains('hidden')) {
+                renderCheckoutCart();
+            }
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartUI();
+            renderCheckoutCart();
+        }
+
+        function updateCartUI() {
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+
+            document.getElementById('cart-badge').textContent = totalQty;
+
+            const floatingBar = document.getElementById('floating-cart-bar');
+            const onProductsView = !document.getElementById('cust-products-section').classList.contains('hidden');
+
+            if (totalQty > 0 && onProductsView) {
+                floatingBar.classList.remove('hidden');
+                floatingBar.classList.add('flex');
+                document.getElementById('floating-cart-count').textContent = totalQty;
+                document.getElementById('floating-cart-total').textContent = `${totalPrice} ₪`;
+            } else {
+                floatingBar.classList.add('hidden');
+                floatingBar.classList.remove('flex');
+            }
+        }
+
+        function openCartSection() {
+            document.getElementById('cust-stores-section').classList.add('hidden');
+            document.getElementById('cust-products-section').classList.add('hidden');
+            document.getElementById('floating-cart-bar').classList.add('hidden');
+            document.getElementById('cust-checkout-section').classList.remove('hidden');
+            renderCheckoutCart();
+        }
+
+        function backFromCheckout() {
+            if (activeStoreId) {
+                openStore(activeStoreId);
+            } else {
+                showStoresList();
+            }
+        }
+
+        function renderCheckoutCart() {
+            const container = document.getElementById('cart-items-container');
+            const paymentBox = document.getElementById('checkout-payment-box');
+            const storeTitle = document.getElementById('checkout-store-name');
+
+            if (cart.length === 0) {
+                storeTitle.textContent = '';
+                paymentBox.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="py-12 text-center">
+                        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-2xl mb-3">
+                            <i class="fa-solid fa-cart-arrow-down"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-700">سلة المشتريات فارغة حالياً</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-5">اختر متجراً وأضف المنتجات التي ترغب بشرائها</p>
+                        <button type="button" onclick="showStoresList()" class="bg-brand-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold">
+                            تصفح المتاجر
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const store = stores.find(s => s.id === cart[0].storeId);
+            storeTitle.textContent = `الطلب من: ${store ? store.name : ''}`;
+            paymentBox.classList.remove('hidden');
+
+            container.innerHTML = cart.map(item => `
+                <div class="py-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl bg-slate-50 w-12 h-12 rounded-2xl flex items-center justify-center">${item.product.emoji}</span>
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-900">${item.product.name}</h4>
+                            <span class="text-xs text-slate-500">${item.product.price} ₪ × ${item.qty}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-xl">
+                            <button type="button" onclick="changeQty('${item.product.id}', 1)" class="w-6 h-6 rounded-lg bg-white text-slate-800 font-bold text-xs shadow-sm">+</button>
+                            <span class="font-extrabold text-xs w-5 text-center">${item.qty}</span>
+                            <button type="button" onclick="changeQty('${item.product.id}', -1)" class="w-6 h-6 rounded-lg bg-white text-slate-800 font-bold text-xs shadow-sm">-</button>
+                        </div>
+                        <span class="font-extrabold text-sm text-slate-900 w-14 text-left">${item.product.price * item.qty} ₪</span>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((sum, i) => sum + (i.product.price * i.qty), 0);
+            document.getElementById('summary-subtotal').textContent = `${total} ₪`;
+            document.getElementById('summary-total').textContent = `${total} ₪`;
+            selectPaymentMethod('cash');
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPayment = method;
+            const cashBtn = document.getElementById('pay-cash-btn');
+            if (method === 'cash') {
+                cashBtn.className = 'p-4 rounded-2xl border-2 border-brand-600 bg-brand-50/70 text-right flex items-center gap-3 transition';
+            }
+        }
+
+        function handleVisaClick() {
+            openModal({
+                title: 'الدفع بالفيزا غير متوفر',
+                body: 'غير متوفر دفع فيزا حالياً، الرجاء اختيار طريقة أخرى (الدفع النقدي).',
+                type: 'error',
+                btnText: 'اختيار الدفع النقدي'
+            });
+            selectPaymentMethod('cash');
+        }
+
+        function submitOrder() {
+            if (cart.length === 0) return;
+
+            const storeId = cart[0].storeId;
+            const store = stores.find(s => s.id === storeId);
+            const total = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+
+            const newOrder = {
+                id: 'ORD-' + Math.floor(10000 + Math.random() * 90000),
+                storeId: storeId,
+                storeName: store ? store.name : 'متجر',
+                customerName: currentCustomer.fullName,
+                customerPhone: currentCustomer.phone,
+                items: cart.map(c => ({
+                    name: c.product.name,
+                    qty: c.qty,
+                    price: c.product.price,
+                    emoji: c.product.emoji
+                })),
+                total: total,
+                paymentMethod: 'دفع نقدي (كاش)',
+                status: 'جديد',
+                createdAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' - ' + new Date().toLocaleDateString('ar-EG')
             };
 
-            return `🏭 *שמדר טכנולוגיות בע"מ — شمدار تكنولوجيات (عكا)*
-📋 *تقرير توزيع العمال على المحلكوت*
-👤 المسؤول/المُدخل: *${currentUserName || 'غير محدد'}*
-📅 التاريخ: ${acreDate}
-⏰ الساعة (توقيت عكا): *${acreTime}*
-━━━━━━━━━━━━━━━━━━━━
-🔹 *מחלקת לייזר (قسم الليزر):*
+            orders.unshift(newOrder);
+            saveOrders();
 
-⚡ *לייזר 1 (${assignments.laser1.length}/3):*
-${getNames(assignments.laser1, laserWorkers)}
+            cart = [];
+            activeStoreId = null;
+            updateCartUI();
 
-⚡ *לייזר 2 (${assignments.laser2.length}/3):*
-${getNames(assignments.laser2, laserWorkers)}
+            openModal({
+                title: 'تم إرسال طلبك بنجاح!',
+                body: `تم إرسال طلبك رقم (${newOrder.id}) إلى "${newOrder.storeName}" بنجاح. سيقوم صاحب المحل بتجهيزه والتواصل معك قريباً.`,
+                type: 'success',
+                btnText: 'العودة للمتاجر'
+            });
 
-━━━━━━━━━━━━━━━━━━━━
-🔸 *מחלקת כיפוף (قسم الكفوف - ${assignments.kfoof.length}/3):*
-${getNames(assignments.kfoof, kfoofWorkers)}
-━━━━━━━━━━━━━━━━━━━━
-✅ تم الإصدار عبر نظام إدارة المحلكوت — עכו`;
+            showStoresList();
         }
 
-        function openReportModal() {
-            const modal = document.getElementById('report-modal');
-            const textarea = document.getElementById('report-textarea');
-            textarea.value = generateReportText();
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        function getStoreCustomLogoSvg(store) {
+            if (store.logoType === 'dark-green') {
+                return `
+                    <div class="w-32 h-32 rounded-full bg-[#093221] flex flex-col items-center justify-center text-[#d8f3dc] shadow-md p-3 select-none">
+                        <div class="flex items-center gap-1.5 text-[9px] tracking-widest opacity-80 mb-0.5">
+                            <span class="w-4 h-px bg-[#d8f3dc]/50"></span>
+                            <span>طازج يومياً</span>
+                            <span class="w-4 h-px bg-[#d8f3dc]/50"></span>
+                        </div>
+                        <span class="text-2xl font-black tracking-tight leading-none my-1">${store.logoTitle}</span>
+                        <div class="flex items-center gap-1.5 text-[9px] opacity-85 mt-0.5">
+                            <span class="w-3 h-px bg-[#d8f3dc]/50"></span>
+                            <span>${store.logoSub}</span>
+                            <span class="w-3 h-px bg-[#d8f3dc]/50"></span>
+                        </div>
+                    </div>
+                `;
+            }
+            if (store.logoType === 'gold') {
+                return `
+                    <div class="w-32 h-32 rounded-full bg-[#faf8f5] border border-amber-200/70 flex flex-col items-center justify-center shadow-sm p-3 select-none relative">
+                        <svg viewBox="0 0 120 120" class="w-28 h-28">
+                            <path d="M35 82 C25 62, 28 38, 45 24" stroke="#c89d54" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="32" cy="64" rx="4" ry="8" transform="rotate(-35 32 64)" fill="#c89d54"/>
+                            <ellipse cx="29" cy="49" rx="4" ry="8" transform="rotate(-25 29 49)" fill="#c89d54"/>
+                            <ellipse cx="34" cy="34" rx="4" ry="8" transform="rotate(-10 34 34)" fill="#c89d54"/>
+                            <ellipse cx="42" cy="57" rx="3.5" ry="7" transform="rotate(15 42 57)" fill="#dfb873"/>
+                            <ellipse cx="41" cy="42" rx="3.5" ry="7" transform="rotate(20 41 42)" fill="#dfb873"/>
+                            <text x="68" y="54" text-anchor="middle" fill="#1e293b" font-family="Cairo, sans-serif" font-weight="900" font-size="16">مخبز</text>
+                            <text x="68" y="74" text-anchor="middle" fill="#1e293b" font-family="Cairo, sans-serif" font-weight="900" font-size="17">السلطان</text>
+                            <text x="65" y="90" text-anchor="middle" fill="#b0843b" font-family="Cairo, sans-serif" font-weight="700" font-size="7.5">مخبوزات وحلويات</text>
+                        </svg>
+                    </div>
+                `;
+            }
+            if (store.logoType === 'emerald') {
+                return `
+                    <div class="w-32 h-32 rounded-full bg-emerald-50/90 border border-emerald-200/80 flex flex-col items-center justify-center shadow-sm p-3 select-none">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl mb-1.5 shadow-sm">
+                            <i class="fa-solid ${store.icon}"></i>
+                        </div>
+                        <span class="text-lg font-black text-slate-900 leading-none">${store.logoTitle}</span>
+                        <span class="text-[9px] font-bold text-emerald-700 mt-1">${store.logoSub}</span>
+                    </div>
+                `;
+            }
+            return `
+                <div class="w-32 h-32 rounded-full bg-[#f4f4f5] flex flex-col items-center justify-center shadow-sm p-3 select-none">
+                    <svg viewBox="0 0 120 120" class="w-28 h-28">
+                        <path d="M42 62 Q60 28 84 22" stroke="#27272a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="55" cy="44" rx="3" ry="6.5" transform="rotate(-40 55 44)" fill="#27272a"/>
+                        <ellipse cx="66" cy="34" rx="3" ry="6.5" transform="rotate(-35 66 34)" fill="#27272a"/>
+                        <ellipse cx="77" cy="26" rx="2.8" ry="6" transform="rotate(-25 77 26)" fill="#27272a"/>
+                        <text x="60" y="74" text-anchor="middle" fill="#18181b" font-family="Cairo, sans-serif" font-weight="900" font-size="20">${store.logoTitle}</text>
+                        <text x="60" y="90" text-anchor="middle" fill="#52525b" font-family="Cairo, sans-serif" font-weight="700" font-size="8.5">${store.logoSub}</text>
+                    </svg>
+                </div>
+            `;
         }
 
-        function closeReportModal() {
-            const modal = document.getElementById('report-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        function showStoresList() {
+            document.getElementById('cust-products-section').classList.add('hidden');
+            document.getElementById('cust-checkout-section').classList.add('hidden');
+            document.getElementById('cust-stores-section').classList.remove('hidden');
+
+            const grid = document.getElementById('stores-grid');
+            grid.innerHTML = stores.map((store, idx) => `
+                <div onclick="openStore('${store.id}')"
+                     style="animation-delay: ${idx * 90}ms;"
+                     class="store-card-anim snap-center shrink-0 w-[235px] sm:w-auto bg-white rounded-[26px] border border-slate-200/80 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] hover:border-emerald-300 cursor-pointer group flex flex-col justify-between overflow-hidden">
+                    
+                    <!-- Top Circular Brand Logo Area -->
+                    <div class="pt-7 pb-4 px-4 flex items-center justify-center">
+                        <div class="logo-float">
+                            ${getStoreCustomLogoSvg(store)}
+                        </div>
+                    </div>
+
+                    <!-- Store Name & Location (Right Aligned like App Cards) -->
+                    <div class="px-5 pb-3.5 text-right">
+                        <h3 class="text-[19px] font-black text-slate-900 group-hover:text-emerald-700 transition leading-snug truncate">
+                            ${store.name}
+                        </h3>
+                        <p class="text-[13px] font-medium text-slate-600 mt-1 truncate">
+                            ${store.location || store.category}
+                        </p>
+                    </div>
+
+                    <!-- Bottom Divider + Rating & Open Status -->
+                    <div class="mx-4 border-t border-slate-100 py-3.5 px-1 flex items-center justify-between text-xs">
+                        <!-- Right side: Green Open Status + Hours -->
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-[#10b981] text-[13px] flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse"></span>
+                                مفتوح
+                            </span>
+                            <span class="text-slate-400 font-semibold text-[12px]">${store.openHours || 'حتى 22:00'}</span>
+                        </div>
+
+                        <!-- Left side: Star + Score + Review Count -->
+                        <div class="flex items-center gap-1" dir="ltr">
+                            <span class="text-slate-400 font-semibold text-[12px]">(${store.reviewsCount || '+50'})</span>
+                            <span class="font-extrabold text-slate-900 text-[13px]">${store.rating}</span>
+                            <i class="fa-solid fa-star text-slate-900 text-[12px]"></i>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
         }
 
-        function copyWhatsAppReport() {
-            const textarea = document.getElementById('report-textarea');
-            textarea.select();
-            textarea.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast('✅ تم نسخ تقرير الوردية! جاهز للصق في الواتساب', 'success');
-                closeReportModal();
-            } catch (err) {
-                showToast('حدث خطأ أثناء النسخ، يرجى النسخ يدوياً', 'warning');
+        // ==================== STORE OWNER DASHBOARD FLOW ====================
+        function enterStoreDashboard() {
+            document.getElementById('view-auth').classList.add('hidden');
+            document.getElementById('view-customer').classList.add('hidden');
+            document.getElementById('view-owner').classList.remove('hidden');
+
+            document.getElementById('owner-store-title').textContent = currentStoreOwner.name;
+            renderOwnerDashboard();
+        }
+
+        function refreshOwnerOrders() {
+            orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            renderOwnerDashboard();
+            showToast('تم تحديث قائمة الطلبات');
+        }
+
+        function renderOwnerDashboard() {
+            if (!currentStoreOwner) return;
+
+            const storeOrders = orders.filter(o => o.storeId === currentStoreOwner.id);
+            const pendingCount = storeOrders.filter(o => o.status === 'جديد' || o.status === 'قيد التجهيز').length;
+            const totalRevenue = storeOrders.reduce((sum, o) => sum + o.total, 0);
+
+            document.getElementById('stat-total-orders').textContent = storeOrders.length;
+            document.getElementById('stat-pending-orders').textContent = pendingCount;
+            document.getElementById('stat-total-revenue').textContent = `${totalRevenue} ₪`;
+
+            const container = document.getElementById('owner-orders-list');
+            if (storeOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm">
+                        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-2xl mb-3">
+                            <i class="fa-solid fa-inbox"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800">لا توجد طلبات واردة حالياً</h3>
+                        <p class="text-xs text-slate-500 mt-1">عندما يقوم أي زبون بالطلب من متجرك سيظهر الطلب هنا فوراً</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = storeOrders.map(order => `
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm fade-in">
+                    <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-black text-slate-900 text-base">${order.id}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${getStatusBadgeClass(order.status)}">${order.status}</span>
+                            </div>
+                            <span class="text-xs text-slate-400 block mt-1">${order.createdAt}</span>
+                        </div>
+
+                        <div class="text-left">
+                            <span class="text-lg font-black text-emerald-600 block">${order.total} ₪</span>
+                            <span class="text-[11px] font-bold text-slate-500">${order.paymentMethod}</span>
+                        </div>
+                    </div>
+
+                    <!-- Customer Info -->
+                    <div class="my-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-400 block">اسم الزبون</span>
+                                <strong class="text-slate-900">${order.customerName}</strong>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-400 block">رقم الهاتف</span>
+                                <strong class="text-slate-900" dir="ltr">${order.customerPhone}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ordered Products -->
+                    <div class="space-y-2 mb-5">
+                        <span class="text-xs font-bold text-slate-500 block">المنتجات المطلوبة:</span>
+                        ${order.items.map(item => `
+                            <div class="flex items-center justify-between text-xs bg-white border border-slate-100 px-3 py-2 rounded-xl">
+                                <span class="font-bold text-slate-800">${item.emoji} ${item.name} <strong class="text-brand-600">× ${item.qty}</strong></span>
+                                <span class="font-extrabold text-slate-700">${item.price * item.qty} ₪</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Status Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="updateOrderStatus('${order.id}', 'قيد التجهيز')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 transition">
+                            <i class="fa-solid fa-box-open ml-1"></i> قيد التجهيز
+                        </button>
+                        <button type="button" onclick="updateOrderStatus('${order.id}', 'تم التسليم')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition">
+                            <i class="fa-solid fa-check-double ml-1"></i> تم التسليم
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusBadgeClass(status) {
+            if (status === 'جديد') return 'bg-amber-100 text-amber-700';
+            if (status === 'قيد التجهيز') return 'bg-blue-100 text-blue-700';
+            if (status === 'تم التسليم' || status === 'تم التوصيل') return 'bg-emerald-100 text-emerald-700';
+            return 'bg-slate-100 text-slate-700';
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            const idx = orders.findIndex(o => o.id === orderId);
+            if (idx !== -1) {
+                orders[idx].status = newStatus;
+                saveOrders();
+                renderOwnerDashboard();
+                showToast(`تم تحديث حالة الطلب إلى "${newStatus}"`);
             }
         }
-
-        // 9. TOAST & CONFETTI HELPERS
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            let styles = 'bg-slate-900 border-slate-700 text-white';
-            let icon = '<i class="fa-solid fa-circle-info text-cyan-400"></i>';
-            if (type === 'success') {
-                styles = 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100';
-                icon = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
-            } else if (type === 'warning') {
-                styles = 'bg-amber-950/95 border-amber-500/60 text-amber-100';
-                icon = '<i class="fa-solid fa-triangle-exclamation text-amber-400"></i>';
-            }
-
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-bold animate-fade-up ${styles}`;
-            toast.innerHTML = `${icon}<span>${message}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                toast.style.transition = 'all 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        function triggerMiniConfetti() {
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 45,
-                    spread: 60,
-                    origin: { y: 0.7 }
-                });
-            }
-        }
-
-        // Initialize App
-        renderAll();
     </script>
 </body>
 </html>
