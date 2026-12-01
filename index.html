@@ -429,7 +429,22 @@
                     <div id="active-store-banner" class="flex items-center gap-3 bg-white px-4 py-2 rounded-2xl border border-slate-200 shadow-sm"></div>
                 </div>
 
-                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <!-- Chips Category Header & Promo Banner -->
+                <div class="bg-gradient-to-l from-amber-500 to-orange-600 text-white rounded-2xl p-4 mb-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">🍟</span>
+                        <div>
+                            <h3 class="font-black text-lg leading-tight">قسم الشيبسات والتسالي</h3>
+                            <p class="text-xs text-amber-100 font-semibold mt-0.5">اختر أي تشكيلة من الشيبسات المفضلة لديك</p>
+                        </div>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur-xs border border-white/30 px-3.5 py-1.5 rounded-xl text-xs font-black">
+                        🔥 عرض خاص: الكيس بـ 5₪ | أي 3 أكياس بـ 12₪
+                    </div>
+                </div>
+
+                <!-- Horizontal Row of Chips Side-by-Side -->
+                <div id="products-grid" class="flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto pb-4 pt-1 px-1 snap-x snap-mandatory no-scrollbar"></div>
 
                 <!-- Floating Bottom Bar when cart has items -->
                 <div id="floating-cart-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-lg bg-slate-900 text-white p-3.5 rounded-2xl shadow-2xl hidden items-center justify-between z-20">
@@ -471,6 +486,10 @@
                         <div class="flex justify-between items-center text-sm text-slate-600 mb-2">
                             <span>المجموع الفرعي</span>
                             <span id="summary-subtotal" class="font-bold">0 ₪</span>
+                        </div>
+                        <div id="promo-discount-row" class="hidden justify-between items-center text-sm text-emerald-600 mb-2 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                            <span class="font-bold"><i class="fa-solid fa-tags ml-1"></i> خصم عرض الشيبس (3 بـ 12₪)</span>
+                            <span id="summary-discount" class="font-extrabold">-0 ₪</span>
                         </div>
                         <div class="flex justify-between items-center text-sm text-slate-600 mb-3">
                             <span>رسوم التوصيل</span>
@@ -596,7 +615,7 @@
         const DEFAULT_STORES = [
             {
                 id: 'store_1',
-                name: 'سوبرماركت البركة',
+                name: 'دكانة البركة',
                 location: 'جديدة المكر - الشارع الرئيسي',
                 category: 'مواد غذائية وتموين',
                 openHours: 'حتى 23:00',
@@ -604,294 +623,140 @@
                 rating: '4.9',
                 logoType: 'emerald',
                 logoTitle: 'البركة',
-                logoSub: 'سوبرماركت ومواد تموينية',
+                logoSub: 'دكانة ومواد تموينية',
                 icon: 'fa-basket-shopping',
                 color: 'bg-emerald-600',
                 username: 'albaraka',
                 password: '111',
                 products: [
-                    { id: 'p101', name: 'حليب طازج كامل الدسم 1 لتر', price: 7, emoji: '🥛', desc: 'حليب طازج مبستر يومياً' },
-                    { id: 'p102', name: 'كرتونة بيض بلدي (30 حبة)', price: 32, emoji: '🥚', desc: 'بيض طازج حجم كبير' },
-                    { id: 'p103', name: 'زيت زيتون بكر ممتاز 1 لتر', price: 45, emoji: '🫒', desc: 'عصرة أولى على البارد' },
-                    { id: 'p104', name: 'أرز بسمتي فاخر 5 كغم', price: 38, emoji: '🍚', desc: 'حبة طويلة ممتازة' },
-                    { id: 'p105', name: 'جبنة بيضاء نابلسية 500 غم', price: 22, emoji: '🧀', desc: 'طازجة وقليلة الملوحة' },
-                    { id: 'p106', name: 'صندوق مياه معدنية (12 عبوة)', price: 15, emoji: '💧', desc: 'عبوات 500 مل' }
-                ]
-            },
-            {
-                id: 'store_2',
-                name: 'مخبز وحلويات السلطان',
-                location: 'الجديدة - الشارع الرئيسي',
-                category: 'مخبوزات وحلويات شرقية',
-                openHours: '24 ساعة',
-                reviewsCount: '+150',
-                rating: '4.8',
-                logoType: 'gold',
-                logoTitle: 'مخبز السلطان',
-                logoSub: 'Sweets & Bakery',
-                icon: 'fa-bread-slice',
-                color: 'bg-amber-600',
-                username: 'alsultan',
-                password: '222',
-                products: [
-                    { id: 'p201', name: 'ربطة خبز طابون طازج', price: 8, emoji: '🫓', desc: 'مخبوز على الحجر ساخن' },
-                    { id: 'p202', name: 'كيلو كنافة نابلسية خشنة', price: 48, emoji: '🥮', desc: 'بالجبنة العكاوية والقطر' },
-                    { id: 'p203', name: 'مناقيش زعتر بلدي (4 قطع)', price: 16, emoji: '🥙', desc: 'بزيت الزيتون والسمسم' },
-                    { id: 'p204', name: 'بقلاوة مشكلة بالفستق 500 غم', price: 35, emoji: '🍯', desc: 'مقرمشة بالسمن البلدي' }
-                ]
-            },
-            {
-                id: 'store_3',
-                name: 'ملحمة ومشاوي الأقصى',
-                location: 'عكا - قرب الدوار',
-                category: 'لحوم طازجة ودواجن',
-                openHours: 'حتى 21:00',
-                reviewsCount: '+85',
-                rating: '4.9',
-                logoType: 'dark-green',
-                logoTitle: 'الأقصى',
-                logoSub: 'ملحمة ومشاوي طازجة',
-                icon: 'fa-drumstick-bite',
-                color: 'bg-rose-600',
-                username: 'alaqsa',
-                password: '333',
-                products: [
-                    { id: 'p301', name: 'كيلو لحم خروف بلدي مفروم', price: 75, emoji: '🥩', desc: 'طازج يفرم عند الطلب' },
-                    { id: 'p302', name: 'كيلو صدر دجاج فيليه منظف', price: 34, emoji: '🍗', desc: 'شرائح طازجة بدون عظم' },
-                    { id: 'p303', name: 'كيلو كباب متبل جاهز للشوي', price: 68, emoji: '🍢', desc: 'خلطة المحل الخاصة' },
-                    { id: 'p304', name: 'دجاجة كاملة طازجة (1.5 كغم)', price: 28, emoji: '🐓', desc: 'مغسولة ومقطعة حسب الرغبة' }
-                ]
-            },
-            {
-                id: 'store_4',
-                name: 'خضار وفواكه الطازج',
-                location: 'المكر - حي الورود',
-                category: 'خضار وفواكه طازجة',
-                openHours: 'حتى 22:00',
-                reviewsCount: '+60',
-                rating: '4.7',
-                logoType: 'light',
-                logoTitle: 'الطازج',
-                logoSub: 'Fresh Market',
-                icon: 'fa-apple-whole',
-                color: 'bg-lime-600',
-                username: 'altazaj',
-                password: '444',
-                products: [
-                    { id: 'p401', name: 'بندورة بلدية حمراء (2 كغم)', price: 10, emoji: '🍅', desc: 'قطف اليوم طازجة' },
-                    { id: 'p402', name: 'خيار بلدي مقرمش (2 كغم)', price: 11, emoji: '🥒', desc: 'طازج وممتاز للسلطة' },
-                    { id: 'p403', name: 'موز مستورد درجة أولى (1 كغم)', price: 8, emoji: '🍌', desc: 'ناضج وحلو المذاق' },
-                    { id: 'p404', name: 'تفاح أحمر سكري (1.5 كغم)', price: 14, emoji: '🍎', desc: 'مقرمش وطازج' }
+                    {
+                        id: 'chip_doritos',
+                        category: 'chips',
+                        name: 'دوريتوس حامض حار',
+                        price: 5,
+                        imageUrl: 'https://m.media-amazon.com/images/I/71wF7Y27+GL._SL1500_.jpg',
+                        fallbackUrl: 'https://placehold.co/240x300/ffffff/15803d?text=%D7%93%D7%95%D7%A8%D7%99%D7%98%D7%95%D7%A1',
+                        popular: true
+                    },
+                    {
+                        id: 'chip_tapuchips',
+                        category: 'chips',
+                        name: 'تابوتشيبس طبيعي',
+                        price: 5,
+                        imageUrl: 'https://www.strauss-group.co.il/wp-content/uploads/2021/05/tapuchips-natural-50g.png',
+                        fallbackUrl: 'https://placehold.co/240x300/ffffff/dc2626?text=%D7%AA%D7%A4%D7%95%D7%A6%D7%99%D7%A4%D7%A1',
+                        popular: true
+                    },
+                    {
+                        id: 'chip_cheetos',
+                        category: 'chips',
+                        name: 'شيتوس كرانشي جبنة',
+                        price: 5,
+                        imageUrl: 'https://www.strauss-group.co.il/wp-content/uploads/2021/05/cheetos-crunchy-cheese-70g.png',
+                        fallbackUrl: 'https://placehold.co/240x300/ffffff/ea580c?text=%D7%A6%D7%99%D7%98%D7%95%D7%A1',
+                        popular: true
+                    },
+                    {
+                        id: 'chip_bamba',
+                        category: 'chips',
+                        name: 'بمبا أوسم 80 غم',
+                        price: 5,
+                        imageUrl: 'https://images.openfoodfacts.org/images/products/729/000/006/6318/front_he.4.400.jpg',
+                        fallbackUrl: 'https://placehold.co/240x300/ffffff/f97316?text=%D7%91%D7%9E%D7%91%D7%94',
+                        popular: true
+                    },
+                    {
+                        id: 'chip_bissli_mix',
+                        category: 'chips',
+                        name: 'بيسلي بمبا ميكس',
+                        price: 5,
+                        imageUrl: 'https://images.openfoodfacts.org/images/products/729/010/657/3468/front_he.3.400.jpg',
+                        fallbackUrl: 'https://placehold.co/240x300/ffffff/1e293b?text=%D7%91%D7%99%D7%A1%D7%9C%D7%99+%D7%91%D7%9E%D7%91%D7%94',
+                        popular: true
+                    }
                 ]
             }
         ];
 
-        // Load or initialize database (v3 key with dedicated store credentials & persistent login)
-        let stores = JSON.parse(localStorage.getItem('otlob_stores_il_v3')) || DEFAULT_STORES;
+        // Load or initialize database (v7 key with real transparent-blended product photos)
+        let stores = JSON.parse(localStorage.getItem('otlob_stores_il_v7')) || DEFAULT_STORES;
         let orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
 
-        function saveStores() { localStorage.setItem('otlob_stores_il_v3', JSON.stringify(stores)); }
+        function saveStores() { localStorage.setItem('otlob_stores_il_v7', JSON.stringify(stores)); }
         function saveOrders() { localStorage.setItem('otlob_orders_il', JSON.stringify(orders)); }
 
-        // App Runtime State (Persistent login in localStorage so user stays logged in!)
+        // Persistent Session & App State Variables
+        let currentCustomer = JSON.parse(localStorage.getItem('otlob_session_customer')) || null;
+        let currentOwnerStore = JSON.parse(localStorage.getItem('otlob_session_owner')) || null;
+        let activeTrackedOrderId = localStorage.getItem('otlob_active_order_id') || null;
+        let lastKnownOrderStatus = null;
+        let lastOwnerOrdersCount = 0;
+
+        let pendingCustomerData = null;
         let generatedOtp = '';
-        let pendingCustomer = null;
-        let currentCustomer = JSON.parse(localStorage.getItem('otlob_saved_customer')) || null;
-        let currentStoreOwner = JSON.parse(localStorage.getItem('otlob_saved_owner')) || null;
-        let dismissedOrderIds = JSON.parse(localStorage.getItem('otlob_dismissed_orders')) || [];
         let activeStoreId = null;
         let cart = [];
         let selectedPayment = 'cash';
 
-        // ==================== SOUND EFFECTS (BELLS VIA TONE.JS) ====================
+        // ==================== SOUND EFFECTS (TONE.JS) ====================
         async function playStoreBellSound(isTest = false) {
             try {
-                await Tone.start();
-                const synth = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: 'triangle' },
-                    envelope: { attack: 0.01, decay: 0.4, sustain: 0.1, release: 0.8 }
-                }).toDestination();
-                const now = Tone.now();
-                synth.triggerAttackRelease('E5', '8n', now);
-                synth.triggerAttackRelease('G5', '8n', now + 0.16);
-                synth.triggerAttackRelease('C6', '4n', now + 0.32);
-                if (isTest) showToast('صوت جرس استقبال الطلبات يعمل بنجاح 🔔');
-            } catch (err) {
-                console.warn('Audio playback requires user interaction first', err);
-            }
-        }
-
-        async function playCustomerReadyBellSound() {
-            try {
-                await Tone.start();
-                const synth = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: 'sine' },
-                    envelope: { attack: 0.01, decay: 0.5, sustain: 0.2, release: 1.0 }
-                }).toDestination();
-                const now = Tone.now();
-                synth.triggerAttackRelease('C5', '8n', now);
-                synth.triggerAttackRelease('E5', '8n', now + 0.14);
-                synth.triggerAttackRelease('G5', '8n', now + 0.28);
-                synth.triggerAttackRelease('C6', '2n', now + 0.42);
-            } catch (err) {
-                console.warn('Audio playback requires user interaction first', err);
-            }
-        }
-
-        // Unlock audio context on first user click anywhere
-        document.addEventListener('click', () => {
-            if (window.Tone && Tone.context && Tone.context.state !== 'running') {
-                Tone.start().catch(() => {});
-            }
-        }, { once: true });
-
-        // ==================== OTP BOXES HELPERS ====================
-        function setupOtpBoxes() {
-            const boxes = document.querySelectorAll('.otp-box');
-            boxes.forEach((box, idx) => {
-                box.addEventListener('input', (e) => {
-                    const val = e.target.value.replace(/\D/g, '');
-                    e.target.value = val;
-                    if (val && idx < boxes.length - 1) {
-                        boxes[idx + 1].focus();
-                    }
-                });
-                box.addEventListener('keydown', (e) => {
-                    if (e.key === 'Backspace' && !box.value && idx > 0) {
-                        boxes[idx - 1].focus();
-                    }
-                });
-                box.addEventListener('paste', (e) => {
-                    e.preventDefault();
-                    const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 4);
-                    pasted.split('').forEach((char, i) => {
-                        if (boxes[i]) boxes[i].value = char;
-                    });
-                    if (pasted.length > 0) {
-                        boxes[Math.min(pasted.length, boxes.length - 1)].focus();
-                    }
-                });
-            });
-        }
-
-        function clearOtpBoxes() {
-            document.querySelectorAll('.otp-box').forEach(b => b.value = '');
-        }
-
-        function getEnteredOtp() {
-            return Array.from(document.querySelectorAll('.otp-box')).map(b => b.value.trim()).join('');
-        }
-
-        // ==================== INITIALIZATION ====================
-        window.addEventListener('DOMContentLoaded', () => {
-            renderDemoAccountsList();
-            setupOtpBoxes();
-            if (currentCustomer) {
-                enterCustomerApp();
-            } else if (currentStoreOwner) {
-                enterStoreDashboard();
-            }
-        });
-        // Real-time sync across browser tabs + Polling fallback
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'otlob_orders_il') {
-                const updatedOrders = JSON.parse(e.newValue) || [];
-                handleOrdersSync(updatedOrders);
-            }
-        });
-
-        setInterval(() => {
-            const latestOrders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
-            if (JSON.stringify(latestOrders) !== JSON.stringify(orders)) {
-                handleOrdersSync(latestOrders);
-            }
-        }, 1500);
-
-        function handleOrdersSync(updatedOrders) {
-            const oldOrders = orders;
-            orders = updatedOrders;
-
-            // 1. If Store Owner is logged in: check if a new order arrived for this store
-            if (currentStoreOwner) {
-                const oldStoreOrders = oldOrders.filter(o => o.storeId === currentStoreOwner.id);
-                const newStoreOrders = orders.filter(o => o.storeId === currentStoreOwner.id);
-                if (newStoreOrders.length > oldStoreOrders.length) {
-                    const newest = newStoreOrders[0];
-                    playStoreBellSound();
-                    showOwnerNewOrderBanner(newest);
+                if (typeof Tone !== 'undefined') {
+                    await Tone.start();
+                    const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    const now = Tone.now();
+                    synth.triggerAttackRelease(['E5', 'G#5', 'B5'], '8n', now);
+                    synth.triggerAttackRelease(['B5', 'E6'], '4n', now + 0.22);
                 }
-                renderOwnerDashboard();
-            }
-
-            // 2. If Customer is logged in: check if their order just became "جاهز"
-            if (currentCustomer) {
-                const myOldOrders = oldOrders.filter(o => o.customerPhone === currentCustomer.phone);
-                const myNewOrders = orders.filter(o => o.customerPhone === currentCustomer.phone);
-
-                myNewOrders.forEach(newOrd => {
-                    const prevOrd = myOldOrders.find(o => o.id === newOrd.id);
-                    if (prevOrd && prevOrd.status !== 'جاهز' && newOrd.status === 'جاهز') {
-                        playCustomerReadyBellSound();
-                        showCustomerReadyBanner(newOrd);
-                    }
-                });
-
-                updateCustomerLiveTracker();
+                if (isTest) showToast('تم تشغيل صوت جرس تنبيه الطلبات الجديدة 🔔');
+            } catch (e) {
+                console.warn('Audio playback prevented until user interaction:', e);
             }
         }
 
-        function showOwnerNewOrderBanner(order) {
-            document.getElementById('owner-banner-title').textContent = `طلب جديد من ${order.customerName}`;
-            document.getElementById('owner-banner-text').textContent = `المبلغ: ${order.total} ₪ • هاتف: ${order.customerPhone}`;
-            document.getElementById('owner-new-order-banner').classList.remove('hidden');
-            clearTimeout(window.ownerBannerTimer);
-            window.ownerBannerTimer = setTimeout(hideOwnerBanner, 7000);
+        async function playCustomerReadySound() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    await Tone.start();
+                    const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    const now = Tone.now();
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.14);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.28);
+                    synth.triggerAttackRelease('C6', '4n', now + 0.42);
+                }
+            } catch (e) {
+                console.warn('Audio playback prevented:', e);
+            }
         }
 
-        function hideOwnerBanner() {
-            document.getElementById('owner-new-order-banner').classList.add('hidden');
-        }
-
-        function showCustomerReadyBanner(order) {
-            document.getElementById('ready-banner-text').textContent = `طلبيتك من "${order.storeName}" (رقم ${order.id}) أصبحت جاهزة للاستلام الآن!`;
-            document.getElementById('customer-ready-banner').classList.remove('hidden');
-            clearTimeout(window.readyBannerTimer);
-            window.readyBannerTimer = setTimeout(hideReadyBanner, 9000);
-        }
-
-        function hideReadyBanner() {
-            document.getElementById('customer-ready-banner').classList.add('hidden');
-        }
-
-        // ==================== UI HELPERS ====================
+        // ==================== UI HELPERS (TOASTS & MODALS) ====================
         function showToast(msg, iconClass = 'fa-circle-check text-emerald-400') {
             const toast = document.getElementById('app-toast');
             document.getElementById('app-toast-msg').textContent = msg;
             document.getElementById('app-toast-icon').className = `fa-solid ${iconClass} text-base`;
             toast.classList.remove('hidden');
-            clearTimeout(window.toastTimer);
-            window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
         }
 
-        function openModal({ title, body, type = 'success', btnText = 'حسناً' }) {
+        function openModal(title, body, type = 'success') {
             const modal = document.getElementById('custom-modal');
             const iconWrap = document.getElementById('modal-icon-wrapper');
             const btn = document.getElementById('modal-btn');
 
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-body').textContent = body;
-            btn.textContent = btnText;
 
             if (type === 'error') {
                 iconWrap.className = 'w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl bg-red-100 text-red-600';
-                iconWrap.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+                iconWrap.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
                 btn.className = 'w-full py-3 rounded-xl font-bold text-white transition shadow-md bg-red-600 hover:bg-red-700';
             } else {
                 iconWrap.className = 'w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-3xl bg-emerald-100 text-emerald-600';
                 iconWrap.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
                 btn.className = 'w-full py-3 rounded-xl font-bold text-white transition shadow-md bg-emerald-600 hover:bg-emerald-700';
             }
-
             modal.classList.remove('hidden');
         }
 
@@ -902,78 +767,66 @@
         function toggleDemoAccountsModal(show) {
             const modal = document.getElementById('demo-accounts-modal');
             if (show) {
-                renderDemoAccountsList();
+                const list = document.getElementById('demo-accounts-list');
+                list.innerHTML = stores.map(s => `
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <span class="font-extrabold text-sm text-slate-900 block">${s.name}</span>
+                            <span class="text-xs text-slate-500">المستخدم: <strong class="text-slate-800 font-mono">${s.username}</strong> • المرور: <strong class="text-slate-800 font-mono">${s.password}</strong></span>
+                        </div>
+                        <button type="button" onclick="quickFillOwner('${s.username}', '${s.password}')" class="bg-slate-900 hover:bg-brand-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                            تعبئة
+                        </button>
+                    </div>
+                `).join('');
                 modal.classList.remove('hidden');
             } else {
                 modal.classList.add('hidden');
             }
         }
 
-        function renderDemoAccountsList() {
-            const list = document.getElementById('demo-accounts-list');
-            list.innerHTML = stores.map(s => `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-                    <div>
-                        <span class="font-bold text-slate-900 block">${s.name}</span>
-                        <span class="text-slate-500">المستخدم: <strong class="text-brand-600">${s.username}</strong> | المرور: <strong class="text-brand-600">${s.password}</strong></span>
-                    </div>
-                    <button type="button" onclick="quickFillOwner('${s.username}', '${s.password}')" class="bg-slate-900 text-white px-2.5 py-1.5 rounded-lg font-bold hover:bg-slate-700 transition">
-                        تعبئة
-                    </button>
-                </div>
-            `).join('');
-        }
-
         function quickFillOwner(user, pass) {
-            switchAuthMode('owner');
             document.getElementById('owner-username').value = user;
             document.getElementById('owner-password').value = pass;
             toggleDemoAccountsModal(false);
         }
 
-        // ==================== AUTHENTICATION FLOW ====================
+        // ==================== AUTHENTICATION & OTP LOGIC ====================
         function switchAuthMode(mode) {
-            hideSmsBanner();
-            document.getElementById('auth-customer-step1').classList.add('hidden');
+            document.getElementById('auth-customer-step1').classList.toggle('hidden', mode !== 'customer');
             document.getElementById('auth-customer-step2').classList.add('hidden');
-            document.getElementById('auth-store-owner').classList.add('hidden');
-
-            if (mode === 'owner') {
-                document.getElementById('auth-store-owner').classList.remove('hidden');
-            } else {
-                document.getElementById('auth-customer-step1').classList.remove('hidden');
-            }
+            document.getElementById('auth-store-owner').classList.toggle('hidden', mode !== 'owner');
         }
 
-        function handleCustomerSendOtp(e) {
-            e.preventDefault();
-            const fname = document.getElementById('cust-fname').value.trim();
-            const lname = document.getElementById('cust-lname').value.trim();
-            let rawPhone = document.getElementById('cust-phone').value.trim().replace(/[\s\-()]/g, '');
+        function setupOtpBoxes() {
+            const boxes = document.querySelectorAll('.otp-box');
+            boxes.forEach((box, idx) => {
+                box.addEventListener('input', (e) => {
+                    e.target.value = e.target.value.replace(/[^0-9]/g, '');
+                    if (e.target.value && idx < boxes.length - 1) {
+                        boxes[idx + 1].focus();
+                    }
+                });
+                box.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+                        boxes[idx - 1].focus();
+                    }
+                });
+            });
+        }
 
-            if (rawPhone.length < 9) {
-                showToast('الرجاء إدخال رقم هاتف محلي صحيح (مثال: 050-0000000)', 'fa-circle-exclamation text-red-400');
-                return;
-            }
+        function clearOtpBoxes() {
+            document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+        }
 
-            const formattedLocal = rawPhone.startsWith('0') ? rawPhone.substring(1) : rawPhone;
-            const fullPhone = `+972-${formattedLocal}`;
-
-            pendingCustomer = { fname, lname, fullName: `${fname} ${lname}`, phone: fullPhone };
-            triggerSimulatedSms();
-
-            document.getElementById('display-phone-otp').textContent = fullPhone;
-            document.getElementById('auth-customer-step1').classList.add('hidden');
-            document.getElementById('auth-customer-step2').classList.remove('hidden');
-            clearOtpBoxes();
-            document.querySelector('.otp-box').focus();
+        function getEnteredOtp() {
+            return Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
         }
 
         function triggerSimulatedSms() {
-            generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+            generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
             document.getElementById('sms-code-display').textContent = generatedOtp;
-            const banner = document.getElementById('sms-banner');
-            banner.classList.remove('hidden');
+            document.getElementById('sms-banner').classList.remove('hidden');
         }
 
         function hideSmsBanner() {
@@ -982,18 +835,37 @@
 
         function autoFillOtp() {
             const boxes = document.querySelectorAll('.otp-box');
-            generatedOtp.split('').forEach((digit, idx) => {
-                if (boxes[idx]) boxes[idx].value = digit;
+            generatedOtp.split('').forEach((digit, i) => {
+                if (boxes[i]) boxes[i].value = digit;
             });
             hideSmsBanner();
-            showToast('تم نسخ وتعبئة الكود، اضغط تأكيد الكود', 'fa-check text-emerald-400');
+            showToast('تمت تعبئة كود التحقق بنجاح');
         }
 
-        function resendOtp() {
-            if (pendingCustomer) {
-                triggerSimulatedSms();
-                showToast('تم إرسال كود تحقق جديد إلى هاتفك');
+        function handleCustomerSendOtp(e) {
+            e.preventDefault();
+            const fname = document.getElementById('cust-fname').value.trim();
+            const lname = document.getElementById('cust-lname').value.trim();
+            const rawPhone = document.getElementById('cust-phone').value.trim();
+
+            if (!fname || !lname || rawPhone.length < 7) {
+                showToast('يرجى إدخال الاسم ورقم هاتف صحيح', 'fa-circle-exclamation text-amber-400');
+                return;
             }
+
+            const formattedPhone = `+972 ${rawPhone.replace(/^0+/, '')}`;
+            pendingCustomerData = {
+                firstName: fname,
+                lastName: lname,
+                fullName: `${fname} ${lname}`,
+                phone: formattedPhone
+            };
+
+            document.getElementById('display-phone-otp').textContent = formattedPhone;
+            document.getElementById('auth-customer-step1').classList.add('hidden');
+            document.getElementById('auth-customer-step2').classList.remove('hidden');
+            clearOtpBoxes();
+            triggerSimulatedSms();
         }
 
         function backToStep1() {
@@ -1002,18 +874,28 @@
             document.getElementById('auth-customer-step1').classList.remove('hidden');
         }
 
+        function resendOtp() {
+            clearOtpBoxes();
+            triggerSimulatedSms();
+            showToast('تم إرسال كود تحقق جديد');
+        }
+
         function handleVerifyOtp(e) {
             e.preventDefault();
             const entered = getEnteredOtp();
-            if (entered === generatedOtp) {
-                hideSmsBanner();
-                currentCustomer = pendingCustomer;
-                localStorage.setItem('otlob_saved_customer', JSON.stringify(currentCustomer));
-                enterCustomerApp();
-                showToast(`أهلاً بك ${currentCustomer.fname} في منصة اطلب!`, 'fa-circle-check text-emerald-400');
-            } else {
-                showToast('كود التحقق غير صحيح، تأكد من الرسالة أعلى الشاشة', 'fa-circle-xmark text-red-400');
+            if (entered.length < 4) {
+                showToast('الرجاء إدخال الكود المكون من 4 أرقام كاملاً', 'fa-circle-exclamation text-amber-400');
+                return;
             }
+            if (entered !== generatedOtp) {
+                showToast('كود التحقق غير صحيح، تأكد من الرسالة أعلى الشاشة', 'fa-circle-xmark text-red-400');
+                return;
+            }
+
+            hideSmsBanner();
+            currentCustomer = pendingCustomerData;
+            localStorage.setItem('otlob_session_customer', JSON.stringify(currentCustomer));
+            enterCustomerPortal();
         }
 
         function handleOwnerLogin(e) {
@@ -1023,28 +905,24 @@
 
             const matchedStore = stores.find(s => s.username === user && s.password === pass);
             if (!matchedStore) {
-                openModal({
-                    title: 'خطأ في تسجيل الدخول',
-                    body: 'اسم المستخدم أو كلمة المرور غير صحيحة. يمكنك الضغط على "عرض البيانات" لمعرفة الحسابات المعتمدة.',
-                    type: 'error'
-                });
+                openModal('بيانات الدخول غير صحيحة', 'اسم المستخدم أو كلمة المرور الخاصة بالمحل غير صحيحة. يرجى التأكد والمحاولة مرة أخرى.', 'error');
                 return;
             }
 
-            currentStoreOwner = matchedStore;
-            localStorage.setItem('otlob_saved_owner', JSON.stringify(currentStoreOwner));
+            currentOwnerStore = matchedStore;
+            localStorage.setItem('otlob_session_owner', JSON.stringify(currentOwnerStore));
+            playStoreBellSound(false);
             enterStoreDashboard();
         }
 
         function logoutUser() {
             currentCustomer = null;
-            currentStoreOwner = null;
+            currentOwnerStore = null;
             cart = [];
             activeStoreId = null;
-            localStorage.removeItem('otlob_saved_customer');
-            localStorage.removeItem('otlob_saved_owner');
+            localStorage.removeItem('otlob_session_customer');
+            localStorage.removeItem('otlob_session_owner');
 
-            document.getElementById('live-order-tracker').classList.add('hidden');
             document.getElementById('view-customer').classList.add('hidden');
             document.getElementById('view-owner').classList.add('hidden');
             document.getElementById('view-auth').classList.remove('hidden');
@@ -1052,114 +930,164 @@
             showToast('تم تسجيل الخروج بنجاح');
         }
 
-        // ==================== CUSTOMER SHOPPING FLOW ====================
-        function enterCustomerApp() {
+        function enterCustomerPortal() {
             document.getElementById('view-auth').classList.add('hidden');
             document.getElementById('view-owner').classList.add('hidden');
             document.getElementById('view-customer').classList.remove('hidden');
-            document.getElementById('header-customer-name').textContent = `مرحباً، ${currentCustomer.fullName}`;
-            updateCartUI();
-            updateCustomerLiveTracker();
+            document.getElementById('header-customer-name').textContent = `أهلاً بك، ${currentCustomer.firstName}`;
+
             showStoresList();
+            syncCustomerLiveTracker(false);
         }
 
-        function updateCustomerLiveTracker() {
-            if (!currentCustomer) return;
-            const tracker = document.getElementById('live-order-tracker');
-            const myActiveOrders = orders.filter(
-                o => o.customerPhone === currentCustomer.phone && !dismissedOrderIds.includes(o.id)
-            );
-
-            if (myActiveOrders.length === 0) {
-                tracker.classList.add('hidden');
-                return;
-            }
-
-            const latestOrder = myActiveOrders[0];
-            tracker.classList.remove('hidden');
-
-            const statusBadge = document.getElementById('tracker-status-badge');
-            const storeNameEl = document.getElementById('tracker-store-name');
-            const prepTimeEl = document.getElementById('tracker-prep-time');
-            const orderIdEl = document.getElementById('tracker-order-id');
-            const dismissBtn = document.getElementById('tracker-dismiss-btn');
-
-            storeNameEl.textContent = `• ${latestOrder.storeName}`;
-            orderIdEl.textContent = latestOrder.id;
-
-            if (latestOrder.status === 'جاهز') {
-                statusBadge.className = 'text-sm font-black text-emerald-400';
-                statusBadge.textContent = '🎉 طلبيتك لقد جهزت!';
-                prepTimeEl.textContent = 'الطلب جاهز للاستلام الآن من المتجر';
-                dismissBtn.classList.remove('hidden');
-            } else {
-                statusBadge.className = 'text-sm font-black text-amber-400';
-                statusBadge.textContent = '⏳ طلبك قيد التجهيز';
-                prepTimeEl.textContent = latestOrder.prepTime
-                    ? `الوقت المتوقع للتحضير: ${latestOrder.prepTime}`
-                    : 'تم استلام طلبك وجاري تحديد وقت التحضير...';
-                dismissBtn.classList.add('hidden');
-            }
+        // ==================== STORE LOGO SVG RENDERER ====================
+        function renderStoreLogoSVG(store) {
+            return `
+                <div class="logo-float w-28 h-28 rounded-full bg-[#063729] text-white flex flex-col items-center justify-center shadow-lg border-4 border-emerald-50 mx-auto p-3">
+                    <span class="text-[10px] text-emerald-300 tracking-widest font-bold">دكانة</span>
+                    <span class="text-xl font-black tracking-tight mt-0.5 text-white">${store.logoTitle || 'البركة'}</span>
+                    <span class="w-8 h-0.5 bg-emerald-400/60 my-1 rounded-full"></span>
+                    <span class="text-[9px] text-emerald-200 font-semibold">${store.logoSub || 'مواد تموينية'}</span>
+                </div>
+            `;
         }
 
-        function dismissCompletedTracker() {
-            if (!currentCustomer) return;
-            const myActiveOrders = orders.filter(
-                o => o.customerPhone === currentCustomer.phone && !dismissedOrderIds.includes(o.id)
-            );
-            if (myActiveOrders.length > 0) {
-                dismissedOrderIds.push(myActiveOrders[0].id);
-                localStorage.setItem('otlob_dismissed_orders', JSON.stringify(dismissedOrderIds));
-                updateCustomerLiveTracker();
-            }
+        // Helper: Calculate Cart Pricing with Chips Promo (1 for 5₪, 3 for 12₪)
+        function calculateCartTotals() {
+            let rawSubtotal = 0;
+            let chipsCount = 0;
+
+            cart.forEach(item => {
+                rawSubtotal += item.price * item.qty;
+                if (item.category === 'chips') {
+                    chipsCount += item.qty;
+                }
+            });
+
+            const bundlesOfThree = Math.floor(chipsCount / 3);
+            const discount = bundlesOfThree * 3; // 3 bags = 15₪ -> 12₪ (saves 3₪ per bundle)
+            const finalTotal = rawSubtotal - discount;
+
+            return { rawSubtotal, chipsCount, bundlesOfThree, discount, finalTotal };
         }
 
-        function openStore(storeId) {
-            activeStoreId = storeId;
+        // Helper: Render Real Product Photos with White Background Removal (mix-blend-multiply)
+        function renderProductVisual(prod) {
+            const fallback = prod.fallbackUrl || `https://placehold.co/240x300/ffffff/0f172a?text=${encodeURIComponent(prod.name)}`;
+            return `
+                <div class="w-28 h-36 mx-auto flex items-center justify-center bg-white">
+                    <img src="${prod.imageUrl}"
+                         alt="${prod.name}"
+                         onerror="this.onerror=null; this.src='${fallback}';"
+                         class="max-h-36 w-auto object-contain mix-blend-multiply select-none pointer-events-none">
+                </div>
+            `;
+        }
+
+        function showStoresList() {
+            document.getElementById('cust-stores-section').classList.remove('hidden');
+            document.getElementById('cust-products-section').classList.add('hidden');
+            document.getElementById('cust-checkout-section').classList.add('hidden');
+
+            const grid = document.getElementById('stores-grid');
+            grid.innerHTML = stores.map((store, idx) => `
+                <div onclick="openStoreProducts('${store.id}')" style="animation-delay: ${idx * 80}ms"
+                    class="store-card-anim min-w-[235px] sm:min-w-0 snap-center cursor-pointer bg-white rounded-[26px] p-5 border border-slate-200/90 shadow-sm hover:border-emerald-300 flex flex-col items-center text-center">
+                    
+                    <div class="my-3">
+                        ${renderStoreLogoSVG(store)}
+                    </div>
+
+                    <div class="w-full text-right mt-3">
+                        <h3 class="font-black text-slate-900 text-lg leading-snug">${store.name}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5 truncate">${store.location}</p>
+                    </div>
+
+                    <div class="w-full border-t border-slate-100 my-3.5"></div>
+
+                    <div class="w-full flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-1.5 font-extrabold text-emerald-600">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span>مفتوح</span>
+                            <span class="text-slate-400 font-normal">${store.openHours}</span>
+                        </div>
+                        <div class="flex items-center gap-1 font-extrabold text-slate-800" dir="ltr">
+                            <i class="fa-solid fa-star text-slate-900 text-[11px]"></i>
+                            <span>${store.rating}</span>
+                            <span class="text-slate-400 font-normal">(${store.reviewsCount})</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openStoreProducts(storeId) {
             const store = stores.find(s => s.id === storeId);
             if (!store) return;
+
+            if (activeStoreId && activeStoreId !== storeId && cart.length > 0) {
+                cart = [];
+            }
+            activeStoreId = storeId;
 
             document.getElementById('cust-stores-section').classList.add('hidden');
             document.getElementById('cust-checkout-section').classList.add('hidden');
             document.getElementById('cust-products-section').classList.remove('hidden');
 
             document.getElementById('active-store-banner').innerHTML = `
-                <div class="w-9 h-9 rounded-xl ${store.color} text-white flex items-center justify-center">
+                <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm">
                     <i class="fa-solid ${store.icon}"></i>
                 </div>
                 <div>
-                    <h3 class="font-extrabold text-sm text-slate-900 leading-none">${store.name}</h3>
-                    <span class="text-[11px] text-slate-500">${store.category}</span>
+                    <span class="font-extrabold text-sm text-slate-900 block leading-none">${store.name}</span>
+                    <span class="text-[11px] text-slate-500">${store.location}</span>
                 </div>
             `;
 
             const grid = document.getElementById('products-grid');
-            grid.innerHTML = store.products.map(prod => {
-                const inCart = cart.find(c => c.product.id === prod.id);
+            grid.innerHTML = store.products.map((prod, index) => {
+                const inCart = cart.find(item => item.id === prod.id);
                 const qty = inCart ? inCart.qty : 0;
 
                 return `
-                    <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                        <div>
-                            <div class="w-full h-28 rounded-2xl bg-slate-50 flex items-center justify-center text-5xl mb-4 select-none">
-                                ${prod.emoji}
+                    <div style="animation-delay: ${index * 60}ms"
+                        class="store-card-anim min-w-[165px] sm:min-w-[185px] flex-1 snap-start bg-white rounded-[24px] p-3.5 sm:p-4 border border-slate-200/80 shadow-sm hover:border-brand-300 flex flex-col justify-between select-none relative overflow-hidden">
+                        
+                        <!-- Top Centered Real Product Photo (Background Removed via Multiply Blend) -->
+                        <div class="relative pt-1 pb-3 flex items-center justify-center min-h-[148px] bg-white">
+                            <div class="logo-float">
+                                ${renderProductVisual(prod)}
                             </div>
-                            <h4 class="font-extrabold text-slate-900 text-base">${prod.name}</h4>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${prod.desc}</p>
+
+                            ${prod.popular !== false ? `
+                                <span class="absolute bottom-1 left-0 bg-[#fef3c7] text-[#92400e] text-[11px] font-extrabold px-2.5 py-1 rounded-xl flex items-center gap-1 shadow-xs">
+                                    <span>🔥</span>
+                                    <span>شائع</span>
+                                </span>
+                            ` : ''}
                         </div>
 
-                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <span class="text-lg font-black text-brand-600">${prod.price} <small class="text-xs font-bold">₪</small></span>
-                            
+                        <!-- Right-Aligned Price & Product Name -->
+                        <div class="text-right mt-1">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="font-black text-slate-900 text-lg sm:text-xl leading-tight">₪${prod.price}</span>
+                                <span class="text-[10px] font-extrabold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg shrink-0">3 بـ 12₪</span>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-xs sm:text-sm mt-1 truncate">${prod.name}</h4>
+                        </div>
+
+                        <!-- Interactive Add / Quantity Controls -->
+                        <div class="mt-3 pt-2.5 border-t border-slate-100">
                             ${qty === 0 ? `
-                                <button type="button" onclick="addToCart('${store.id}', '${prod.id}')" class="bg-slate-900 hover:bg-brand-600 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                                    <i class="fa-solid fa-plus"></i> أضف للسلة
+                                <button type="button" onclick="addToCart('${prod.id}')" class="w-full bg-slate-900 hover:bg-brand-600 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                    <span>أضف للسلة</span>
                                 </button>
                             ` : `
-                                <div class="flex items-center gap-2 bg-brand-50 border border-brand-200 px-2 py-1 rounded-xl">
-                                    <button type="button" onclick="changeQty('${prod.id}', 1)" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold flex items-center justify-center">+</button>
-                                    <span class="font-extrabold text-sm text-slate-900 w-5 text-center">${qty}</span>
-                                    <button type="button" onclick="changeQty('${prod.id}', -1)" class="w-7 h-7 rounded-lg bg-white text-slate-700 border border-slate-200 font-bold flex items-center justify-center">-</button>
+                                <div class="w-full flex items-center justify-between bg-brand-50 border border-brand-200 rounded-xl p-1">
+                                    <button type="button" onclick="changeItemQty('${prod.id}', 1)" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold flex items-center justify-center hover:bg-brand-700 transition">+</button>
+                                    <span class="font-extrabold text-xs text-brand-900">${qty}</span>
+                                    <button type="button" onclick="changeItemQty('${prod.id}', -1)" class="w-7 h-7 rounded-lg bg-white text-brand-700 border border-brand-200 font-bold flex items-center justify-center hover:bg-brand-100 transition">-</button>
                                 </div>
                             `}
                         </div>
@@ -1170,28 +1098,25 @@
             updateCartUI();
         }
 
-        function addToCart(storeId, productId) {
-            if (cart.length > 0 && cart[0].storeId !== storeId) {
-                cart = [];
-                showToast('تم تفريغ السلة السابقة لبدء طلب من هذا المتجر', 'fa-info-circle text-amber-400');
-            }
+        // ==================== CART & CHECKOUT LOGIC ====================
+        function addToCart(productId) {
+            const store = stores.find(s => s.id === activeStoreId);
+            if (!store) return;
+            const prod = store.products.find(p => p.id === productId);
+            if (!prod) return;
 
-            const store = stores.find(s => s.id === storeId);
-            const product = store.products.find(p => p.id === productId);
-            const existing = cart.find(item => item.product.id === productId);
-
+            const existing = cart.find(i => i.id === productId);
             if (existing) {
                 existing.qty += 1;
             } else {
-                cart.push({ storeId, product, qty: 1 });
+                cart.push({ ...prod, qty: 1 });
             }
-
-            showToast(`تمت إضافة "${product.name}" إلى السلة`);
-            openStore(storeId);
+            openStoreProducts(activeStoreId);
+            showToast(`تمت إضافة ${prod.name} للسلة`);
         }
 
-        function changeQty(productId, delta) {
-            const idx = cart.findIndex(item => item.product.id === productId);
+        function changeItemQty(productId, delta) {
+            const idx = cart.findIndex(i => i.id === productId);
             if (idx === -1) return;
 
             cart[idx].qty += delta;
@@ -1199,12 +1124,12 @@
                 cart.splice(idx, 1);
             }
 
-            updateCartUI();
-            if (!document.getElementById('cust-products-section').classList.contains('hidden') && activeStoreId) {
-                openStore(activeStoreId);
-            } else if (!document.getElementById('cust-checkout-section').classList.contains('hidden')) {
+            if (!document.getElementById('cust-checkout-section').classList.contains('hidden')) {
                 renderCheckoutCart();
+            } else if (activeStoreId) {
+                openStoreProducts(activeStoreId);
             }
+            updateCartUI();
         }
 
         function clearCart() {
@@ -1215,18 +1140,17 @@
 
         function updateCartUI() {
             const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-            const totalPrice = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+            const { finalTotal } = calculateCartTotals();
 
             document.getElementById('cart-badge').textContent = totalQty;
+            document.getElementById('floating-cart-count').textContent = totalQty;
+            document.getElementById('floating-cart-total').textContent = `${finalTotal} ₪`;
 
             const floatingBar = document.getElementById('floating-cart-bar');
-            const onProductsView = !document.getElementById('cust-products-section').classList.contains('hidden');
-
-            if (totalQty > 0 && onProductsView) {
+            const isProductsVisible = !document.getElementById('cust-products-section').classList.contains('hidden');
+            if (totalQty > 0 && isProductsVisible) {
                 floatingBar.classList.remove('hidden');
                 floatingBar.classList.add('flex');
-                document.getElementById('floating-cart-count').textContent = totalQty;
-                document.getElementById('floating-cart-total').textContent = `${totalPrice} ₪`;
             } else {
                 floatingBar.classList.add('hidden');
                 floatingBar.classList.remove('flex');
@@ -1234,73 +1158,71 @@
         }
 
         function openCartSection() {
+            if (cart.length === 0) {
+                showToast('السلة فارغة حالياً، أضف منتجات أولاً', 'fa-cart-shopping text-amber-400');
+                return;
+            }
             document.getElementById('cust-stores-section').classList.add('hidden');
             document.getElementById('cust-products-section').classList.add('hidden');
-            document.getElementById('floating-cart-bar').classList.add('hidden');
             document.getElementById('cust-checkout-section').classList.remove('hidden');
+            document.getElementById('floating-cart-bar').classList.add('hidden');
             renderCheckoutCart();
         }
 
         function backFromCheckout() {
             if (activeStoreId) {
-                openStore(activeStoreId);
+                openStoreProducts(activeStoreId);
             } else {
                 showStoresList();
             }
         }
 
         function renderCheckoutCart() {
-            const container = document.getElementById('cart-items-container');
-            const paymentBox = document.getElementById('checkout-payment-box');
-            const storeTitle = document.getElementById('checkout-store-name');
+            const store = stores.find(s => s.id === activeStoreId);
+            document.getElementById('checkout-store-name').textContent = store ? `الطلب من: ${store.name}` : '';
 
+            const container = document.getElementById('cart-items-container');
             if (cart.length === 0) {
-                storeTitle.textContent = '';
-                paymentBox.classList.add('hidden');
-                container.innerHTML = `
-                    <div class="py-12 text-center">
-                        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-2xl mb-3">
-                            <i class="fa-solid fa-cart-arrow-down"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-700">سلة المشتريات فارغة حالياً</h3>
-                        <p class="text-xs text-slate-500 mt-1 mb-5">اختر متجراً وأضف المنتجات التي ترغب بشرائها</p>
-                        <button type="button" onclick="showStoresList()" class="bg-brand-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold">
-                            تصفح المتاجر
-                        </button>
-                    </div>
-                `;
+                container.innerHTML = `<p class="text-center text-slate-400 py-8 text-sm font-bold">سلتك فارغة حالياً</p>`;
+                document.getElementById('checkout-payment-box').classList.add('hidden');
                 return;
             }
 
-            const store = stores.find(s => s.id === cart[0].storeId);
-            storeTitle.textContent = `الطلب من: ${store ? store.name : ''}`;
-            paymentBox.classList.remove('hidden');
-
+            document.getElementById('checkout-payment-box').classList.remove('hidden');
             container.innerHTML = cart.map(item => `
-                <div class="py-4 flex items-center justify-between gap-3">
+                <div class="py-3.5 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <span class="text-3xl bg-slate-50 w-12 h-12 rounded-2xl flex items-center justify-center">${item.product.emoji}</span>
+                        <div class="w-10 h-12 shrink-0 flex items-center justify-center scale-75">
+                            ${renderProductVisual(item)}
+                        </div>
                         <div>
-                            <h4 class="font-bold text-sm text-slate-900">${item.product.name}</h4>
-                            <span class="text-xs text-slate-500">${item.product.price} ₪ × ${item.qty}</span>
+                            <h5 class="font-bold text-slate-900 text-sm">${item.name}</h5>
+                            <span class="text-xs text-slate-500">₪${item.price} × ${item.qty}</span>
                         </div>
                     </div>
-
-                    <div class="flex items-center gap-3">
-                        <div class="flex items-center gap-1.5 bg-slate-100 px-2 py-1 rounded-xl">
-                            <button type="button" onclick="changeQty('${item.product.id}', 1)" class="w-6 h-6 rounded-lg bg-white text-slate-800 font-bold text-xs shadow-sm">+</button>
-                            <span class="font-extrabold text-xs w-5 text-center">${item.qty}</span>
-                            <button type="button" onclick="changeQty('${item.product.id}', -1)" class="w-6 h-6 rounded-lg bg-white text-slate-800 font-bold text-xs shadow-sm">-</button>
-                        </div>
-                        <span class="font-extrabold text-sm text-slate-900 w-14 text-left">${item.product.price * item.qty} ₪</span>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-sm text-slate-900 ml-2">₪${item.price * item.qty}</span>
+                        <button type="button" onclick="changeItemQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                        <span class="font-bold text-xs w-4 text-center">${item.qty}</span>
+                        <button type="button" onclick="changeItemQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
                     </div>
                 </div>
             `).join('');
 
-            const total = cart.reduce((sum, i) => sum + (i.product.price * i.qty), 0);
-            document.getElementById('summary-subtotal').textContent = `${total} ₪`;
-            document.getElementById('summary-total').textContent = `${total} ₪`;
-            selectPaymentMethod('cash');
+            const { rawSubtotal, discount, finalTotal } = calculateCartTotals();
+            document.getElementById('summary-subtotal').textContent = `₪${rawSubtotal}`;
+
+            const discountRow = document.getElementById('promo-discount-row');
+            if (discount > 0) {
+                discountRow.classList.remove('hidden');
+                discountRow.classList.add('flex');
+                document.getElementById('summary-discount').textContent = `-₪${discount}`;
+            } else {
+                discountRow.classList.add('hidden');
+                discountRow.classList.remove('flex');
+            }
+
+            document.getElementById('summary-total').textContent = `₪${finalTotal}`;
         }
 
         function selectPaymentMethod(method) {
@@ -1312,176 +1234,122 @@
         }
 
         function handleVisaClick() {
-            openModal({
-                title: 'الدفع بالفيزا غير متوفر',
-                body: 'غير متوفر دفع فيزا حالياً، الرجاء اختيار طريقة أخرى (الدفع النقدي).',
-                type: 'error',
-                btnText: 'اختيار الدفع النقدي'
-            });
+            openModal(
+                'الدفع بالفيزا غير متوفر حالياً',
+                'غير متوفر دفع فيزا حالياً للتجربة، الرجاء اختيار طريقة دفع أخرى (الدفع النقدي عند الاستلام).',
+                'error'
+            );
             selectPaymentMethod('cash');
         }
 
         function submitOrder() {
-            if (cart.length === 0) return;
-
-            const storeId = cart[0].storeId;
-            const store = stores.find(s => s.id === storeId);
-            const total = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+            if (cart.length === 0 || !activeStoreId) return;
+            const store = stores.find(s => s.id === activeStoreId);
+            const { finalTotal } = calculateCartTotals();
 
             const newOrder = {
-                id: 'ORD-' + Math.floor(10000 + Math.random() * 90000),
-                storeId: storeId,
-                storeName: store ? store.name : 'متجر',
+                id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+                storeId: store.id,
+                storeName: store.name,
                 customerName: currentCustomer.fullName,
                 customerPhone: currentCustomer.phone,
-                items: cart.map(c => ({
-                    name: c.product.name,
-                    qty: c.qty,
-                    price: c.product.price,
-                    emoji: c.product.emoji
-                })),
-                total: total,
-                paymentMethod: 'دفع نقدي (كاش)',
-                status: 'قيد التجهيز',
+                items: cart.map(i => ({ name: i.name, qty: i.qty, price: i.price })),
+                total: finalTotal,
+                paymentMethod: 'نقدي (كاش)',
+                status: 'preparing', // preparing | ready
                 prepTime: '',
-                createdAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' - ' + new Date().toLocaleDateString('ar-EG')
+                createdAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
             };
 
             orders.unshift(newOrder);
             saveOrders();
 
+            activeTrackedOrderId = newOrder.id;
+            lastKnownOrderStatus = 'preparing';
+            localStorage.setItem('otlob_active_order_id', activeTrackedOrderId);
+
             cart = [];
-            activeStoreId = null;
             updateCartUI();
-            updateCustomerLiveTracker();
-
-            openModal({
-                title: 'تم إرسال طلبك بنجاح!',
-                body: `تم إرسال طلبك رقم (${newOrder.id}) إلى "${newOrder.storeName}" بنجاح. يمكنك متابعة حالة الطلب في الشريط العلوي وسيصلك تنبيه صوتي فور تجهيزه.`,
-                type: 'success',
-                btnText: 'متابعة الطلب'
-            });
-
             showStoresList();
+            syncCustomerLiveTracker(false);
+
+            openModal(
+                'تم إرسال طلبك بنجاح!',
+                `وصل طلبك رقم (${newOrder.id}) إلى ${store.name} وهو الآن قيد التجهيز. سيصلك تنبيه صوتي فور جاهزيته!`,
+                'success'
+            );
         }
 
-        function getStoreCustomLogoSvg(store) {
-            if (store.logoType === 'dark-green') {
-                return `
-                    <div class="w-32 h-32 rounded-full bg-[#093221] flex flex-col items-center justify-center text-[#d8f3dc] shadow-md p-3 select-none">
-                        <div class="flex items-center gap-1.5 text-[9px] tracking-widest opacity-80 mb-0.5">
-                            <span class="w-4 h-px bg-[#d8f3dc]/50"></span>
-                            <span>طازج يومياً</span>
-                            <span class="w-4 h-px bg-[#d8f3dc]/50"></span>
-                        </div>
-                        <span class="text-2xl font-black tracking-tight leading-none my-1">${store.logoTitle}</span>
-                        <div class="flex items-center gap-1.5 text-[9px] opacity-85 mt-0.5">
-                            <span class="w-3 h-px bg-[#d8f3dc]/50"></span>
-                            <span>${store.logoSub}</span>
-                            <span class="w-3 h-px bg-[#d8f3dc]/50"></span>
-                        </div>
-                    </div>
-                `;
+        // ==================== LIVE ORDER TRACKING (CUSTOMER) ====================
+        function syncCustomerLiveTracker(playSoundOnReady = true) {
+            if (!currentCustomer || !activeTrackedOrderId) {
+                document.getElementById('live-order-tracker').classList.add('hidden');
+                return;
             }
-            if (store.logoType === 'gold') {
-                return `
-                    <div class="w-32 h-32 rounded-full bg-[#faf8f5] border border-amber-200/70 flex flex-col items-center justify-center shadow-sm p-3 select-none relative">
-                        <svg viewBox="0 0 120 120" class="w-28 h-28">
-                            <path d="M35 82 C25 62, 28 38, 45 24" stroke="#c89d54" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                            <ellipse cx="32" cy="64" rx="4" ry="8" transform="rotate(-35 32 64)" fill="#c89d54"/>
-                            <ellipse cx="29" cy="49" rx="4" ry="8" transform="rotate(-25 29 49)" fill="#c89d54"/>
-                            <ellipse cx="34" cy="34" rx="4" ry="8" transform="rotate(-10 34 34)" fill="#c89d54"/>
-                            <ellipse cx="42" cy="57" rx="3.5" ry="7" transform="rotate(15 42 57)" fill="#dfb873"/>
-                            <ellipse cx="41" cy="42" rx="3.5" ry="7" transform="rotate(20 41 42)" fill="#dfb873"/>
-                            <text x="68" y="54" text-anchor="middle" fill="#1e293b" font-family="Cairo, sans-serif" font-weight="900" font-size="16">مخبز</text>
-                            <text x="68" y="74" text-anchor="middle" fill="#1e293b" font-family="Cairo, sans-serif" font-weight="900" font-size="17">السلطان</text>
-                            <text x="65" y="90" text-anchor="middle" fill="#b0843b" font-family="Cairo, sans-serif" font-weight="700" font-size="7.5">مخبوزات وحلويات</text>
-                        </svg>
-                    </div>
-                `;
+
+            orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            const order = orders.find(o => o.id === activeTrackedOrderId);
+            if (!order) {
+                document.getElementById('live-order-tracker').classList.add('hidden');
+                return;
             }
-            if (store.logoType === 'emerald') {
-                return `
-                    <div class="w-32 h-32 rounded-full bg-emerald-50/90 border border-emerald-200/80 flex flex-col items-center justify-center shadow-sm p-3 select-none">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl mb-1.5 shadow-sm">
-                            <i class="fa-solid ${store.icon}"></i>
-                        </div>
-                        <span class="text-lg font-black text-slate-900 leading-none">${store.logoTitle}</span>
-                        <span class="text-[9px] font-bold text-emerald-700 mt-1">${store.logoSub}</span>
-                    </div>
-                `;
+
+            const tracker = document.getElementById('live-order-tracker');
+            const badge = document.getElementById('tracker-status-badge');
+            const storeSpan = document.getElementById('tracker-store-name');
+            const prepP = document.getElementById('tracker-prep-time');
+            const idSpan = document.getElementById('tracker-order-id');
+            const dismissBtn = document.getElementById('tracker-dismiss-btn');
+
+            tracker.classList.remove('hidden');
+            storeSpan.textContent = `• ${order.storeName}`;
+            idSpan.textContent = `#${order.id}`;
+
+            if (order.status === 'ready') {
+                badge.textContent = 'طلبيتك لقد جهزت! 🎉';
+                badge.className = 'text-sm font-black text-emerald-400';
+                prepP.textContent = 'يمكنك استلام طلبك الآن أو انتظار المندوب';
+                dismissBtn.classList.remove('hidden');
+
+                if (lastKnownOrderStatus !== 'ready' && playSoundOnReady) {
+                    playCustomerReadySound();
+                    document.getElementById('ready-banner-text').textContent = `طلبك من ${order.storeName} (${order.id}) أصبح جاهزاً الآن!`;
+                    document.getElementById('customer-ready-banner').classList.remove('hidden');
+                }
+            } else {
+                badge.textContent = 'طلبك قيد التجهيز';
+                badge.className = 'text-sm font-black text-amber-400';
+                prepP.textContent = order.prepTime
+                    ? `الوقت المتوقع للتحضير: ${order.prepTime}`
+                    : 'بانتظار تحديد وقت التحضير من المتجر...';
+                dismissBtn.classList.add('hidden');
             }
-            return `
-                <div class="w-32 h-32 rounded-full bg-[#f4f4f5] flex flex-col items-center justify-center shadow-sm p-3 select-none">
-                    <svg viewBox="0 0 120 120" class="w-28 h-28">
-                        <path d="M42 62 Q60 28 84 22" stroke="#27272a" stroke-width="2" fill="none" stroke-linecap="round"/>
-                        <ellipse cx="55" cy="44" rx="3" ry="6.5" transform="rotate(-40 55 44)" fill="#27272a"/>
-                        <ellipse cx="66" cy="34" rx="3" ry="6.5" transform="rotate(-35 66 34)" fill="#27272a"/>
-                        <ellipse cx="77" cy="26" rx="2.8" ry="6" transform="rotate(-25 77 26)" fill="#27272a"/>
-                        <text x="60" y="74" text-anchor="middle" fill="#18181b" font-family="Cairo, sans-serif" font-weight="900" font-size="20">${store.logoTitle}</text>
-                        <text x="60" y="90" text-anchor="middle" fill="#52525b" font-family="Cairo, sans-serif" font-weight="700" font-size="8.5">${store.logoSub}</text>
-                    </svg>
-                </div>
-            `;
+
+            lastKnownOrderStatus = order.status;
         }
 
-        function showStoresList() {
-            document.getElementById('cust-products-section').classList.add('hidden');
-            document.getElementById('cust-checkout-section').classList.add('hidden');
-            document.getElementById('cust-stores-section').classList.remove('hidden');
-
-            const grid = document.getElementById('stores-grid');
-            grid.innerHTML = stores.map((store, idx) => `
-                <div onclick="openStore('${store.id}')"
-                     style="animation-delay: ${idx * 90}ms;"
-                     class="store-card-anim snap-center shrink-0 w-[235px] sm:w-auto bg-white rounded-[26px] border border-slate-200/80 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] hover:border-emerald-300 cursor-pointer group flex flex-col justify-between overflow-hidden">
-                    
-                    <!-- Top Circular Brand Logo Area -->
-                    <div class="pt-7 pb-4 px-4 flex items-center justify-center">
-                        <div class="logo-float">
-                            ${getStoreCustomLogoSvg(store)}
-                        </div>
-                    </div>
-
-                    <!-- Store Name & Location (Right Aligned like App Cards) -->
-                    <div class="px-5 pb-3.5 text-right">
-                        <h3 class="text-[19px] font-black text-slate-900 group-hover:text-emerald-700 transition leading-snug truncate">
-                            ${store.name}
-                        </h3>
-                        <p class="text-[13px] font-medium text-slate-600 mt-1 truncate">
-                            ${store.location || store.category}
-                        </p>
-                    </div>
-
-                    <!-- Bottom Divider + Rating & Open Status -->
-                    <div class="mx-4 border-t border-slate-100 py-3.5 px-1 flex items-center justify-between text-xs">
-                        <!-- Right side: Green Open Status + Hours -->
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-extrabold text-[#10b981] text-[13px] flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse"></span>
-                                مفتوح
-                            </span>
-                            <span class="text-slate-400 font-semibold text-[12px]">${store.openHours || 'حتى 22:00'}</span>
-                        </div>
-
-                        <!-- Left side: Star + Score + Review Count -->
-                        <div class="flex items-center gap-1" dir="ltr">
-                            <span class="text-slate-400 font-semibold text-[12px]">(${store.reviewsCount || '+50'})</span>
-                            <span class="font-extrabold text-slate-900 text-[13px]">${store.rating}</span>
-                            <i class="fa-solid fa-star text-slate-900 text-[12px]"></i>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+        function hideReadyBanner() {
+            document.getElementById('customer-ready-banner').classList.add('hidden');
         }
 
-        // ==================== STORE OWNER DASHBOARD FLOW ====================
+        function dismissCompletedTracker() {
+            activeTrackedOrderId = null;
+            lastKnownOrderStatus = null;
+            localStorage.removeItem('otlob_active_order_id');
+            document.getElementById('live-order-tracker').classList.add('hidden');
+            hideReadyBanner();
+        }
+
+        // ==================== STORE OWNER DASHBOARD ====================
         function enterStoreDashboard() {
             document.getElementById('view-auth').classList.add('hidden');
             document.getElementById('view-customer').classList.add('hidden');
             document.getElementById('view-owner').classList.remove('hidden');
 
-            document.getElementById('owner-store-title').textContent = currentStoreOwner.name;
+            document.getElementById('owner-store-title').textContent = `لوحة تحكم: ${currentOwnerStore.name}`;
+            orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            const storeOrders = orders.filter(o => o.storeId === currentOwnerStore.id);
+            lastOwnerOrdersCount = storeOrders.length;
             renderOwnerDashboard();
         }
 
@@ -1491,137 +1359,156 @@
             showToast('تم تحديث قائمة الطلبات');
         }
 
-        function renderOwnerDashboard() {
-            if (!currentStoreOwner) return;
+        function setOrderPrepTime(orderId, minutes) {
+            orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
 
-            const storeOrders = orders.filter(o => o.storeId === currentStoreOwner.id);
-            const pendingCount = storeOrders.filter(o => o.status !== 'جاهز').length;
+            order.prepTime = `${minutes} دقيقة`;
+            saveOrders();
+            renderOwnerDashboard();
+            showToast(`تم إرسال وقت التحضير (${minutes} دقيقة) للزبون`);
+        }
+
+        function markOrderAsReady(orderId) {
+            orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            order.status = 'ready';
+            saveOrders();
+            renderOwnerDashboard();
+            showToast(`تم إشعار الزبون ${order.customerName} بأن طلبيته جاهزة 🔔`);
+        }
+
+        function hideOwnerBanner() {
+            document.getElementById('owner-new-order-banner').classList.add('hidden');
+        }
+
+        function renderOwnerDashboard() {
+            if (!currentOwnerStore) return;
+            const storeOrders = orders.filter(o => o.storeId === currentOwnerStore.id);
+
+            const totalOrders = storeOrders.length;
+            const pendingOrders = storeOrders.filter(o => o.status !== 'ready').length;
             const totalRevenue = storeOrders.reduce((sum, o) => sum + o.total, 0);
 
-            document.getElementById('stat-total-orders').textContent = storeOrders.length;
-            document.getElementById('stat-pending-orders').textContent = pendingCount;
-            document.getElementById('stat-total-revenue').textContent = `${totalRevenue} ₪`;
+            document.getElementById('stat-total-orders').textContent = totalOrders;
+            document.getElementById('stat-pending-orders').textContent = pendingOrders;
+            document.getElementById('stat-total-revenue').textContent = `₪${totalRevenue}`;
 
-            const container = document.getElementById('owner-orders-list');
+            const list = document.getElementById('owner-orders-list');
             if (storeOrders.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm">
-                        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-2xl mb-3">
+                list.innerHTML = `
+                    <div class="bg-white rounded-3xl p-10 text-center border border-slate-200">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 mx-auto mb-3 flex items-center justify-center text-2xl">
                             <i class="fa-solid fa-inbox"></i>
                         </div>
-                        <h3 class="font-bold text-slate-800">لا توجد طلبات واردة حالياً</h3>
-                        <p class="text-xs text-slate-500 mt-1">عندما يقوم أي زبون بالطلب من متجرك سيصل مع صوت جرس فوراً</p>
+                        <h3 class="font-extrabold text-slate-800">لا توجد طلبات واردة حتى الآن</h3>
+                        <p class="text-xs text-slate-500 mt-1">بمجرد قيام أي زبون بالطلب من متجرك سيظهر هنا فوراً مع صوت جرس التنبيه</p>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = storeOrders.map(order => `
-                <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 ${order.status === 'جاهز' ? 'border-emerald-200' : 'border-amber-200'} shadow-sm fade-in">
-                    <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-black text-slate-900 text-base">${order.id}</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${getStatusBadgeClass(order.status)}">${order.status}</span>
-                                ${order.prepTime ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700"><i class="fa-regular fa-clock ml-1"></i>${order.prepTime}</span>` : ''}
-                            </div>
-                            <span class="text-xs text-slate-400 block mt-1">${order.createdAt}</span>
-                        </div>
-
-                        <div class="text-left">
-                            <span class="text-lg font-black text-emerald-600 block">${order.total} ₪</span>
-                            <span class="text-[11px] font-bold text-slate-500">${order.paymentMethod}</span>
-                        </div>
-                    </div>
-
-                    <!-- Customer Info -->
-                    <div class="my-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold">
-                                <i class="fa-solid fa-user"></i>
-                            </div>
+            list.innerHTML = storeOrders.map(order => {
+                const isReady = order.status === 'ready';
+                return `
+                    <div class="bg-white rounded-3xl p-5 border ${isReady ? 'border-emerald-200' : 'border-amber-300 shadow-md'} transition">
+                        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
                             <div>
-                                <span class="text-[11px] text-slate-400 block">اسم الزبون</span>
-                                <strong class="text-slate-900">${order.customerName}</strong>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-xs font-extrabold bg-slate-900 text-white px-2.5 py-1 rounded-lg">${order.id}</span>
+                                    <span class="text-xs text-slate-400">${order.createdAt}</span>
+                                    ${isReady
+                                        ? `<span class="bg-emerald-100 text-emerald-700 text-xs font-extrabold px-2.5 py-0.5 rounded-full">تم التجهيز ✓</span>`
+                                        : `<span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full animate-pulse">قيد التجهيز</span>`
+                                    }
+                                </div>
+                                <div class="mt-2.5 flex flex-wrap items-center gap-4 text-sm">
+                                    <span class="font-extrabold text-slate-900"><i class="fa-solid fa-user text-brand-500 ml-1"></i> ${order.customerName}</span>
+                                    <a href="tel:${order.customerPhone}" class="font-bold text-blue-600 hover:underline" dir="ltr"><i class="fa-solid fa-phone ml-1"></i> ${order.customerPhone}</a>
+                                </div>
+                            </div>
+
+                            <div class="text-left">
+                                <span class="text-xs text-slate-400 block">المبلغ الإجمالي</span>
+                                <span class="text-xl font-black text-emerald-600">₪${order.total}</span>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-                                <i class="fa-solid fa-phone"></i>
-                            </div>
-                            <div>
-                                <span class="text-[11px] text-slate-400 block">رقم هاتف الزبون</span>
-                                <strong class="text-slate-900" dir="ltr">${order.customerPhone}</strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Ordered Products -->
-                    <div class="space-y-2 mb-5">
-                        <span class="text-xs font-bold text-slate-500 block">المنتجات المطلوبة:</span>
-                        ${order.items.map(item => `
-                            <div class="flex items-center justify-between text-xs bg-white border border-slate-100 px-3 py-2 rounded-xl">
-                                <span class="font-bold text-slate-800">${item.emoji} ${item.name} <strong class="text-brand-600">× ${item.qty}</strong></span>
-                                <span class="font-extrabold text-slate-700">${item.price * item.qty} ₪</span>
-                            </div>
-                        `).join('')}
-                    </div>
-
-                    <!-- Preparation Time Selector & "Order Ready" Action -->
-                    <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="text-xs font-bold text-slate-600 ml-1">وقت التحضير:</span>
-                            ${['10 دقائق', '20 دقيقة', '30 دقيقة', '45 دقيقة'].map(time => `
-                                <button type="button" onclick="setOrderPrepTime('${order.id}', '${time}')"
-                                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${order.prepTime === time ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">
-                                    ${time}
-                                </button>
+                        <!-- Order Items -->
+                        <div class="py-3 space-y-1.5">
+                            ${order.items.map(it => `
+                                <div class="flex justify-between text-xs font-semibold text-slate-700 bg-slate-50 px-3 py-2 rounded-xl">
+                                    <span>${it.name} <strong class="text-brand-600">× ${it.qty}</strong></span>
+                                    <span>₪${it.price * it.qty}</span>
+                                </div>
                             `).join('')}
                         </div>
 
-                        ${order.status !== 'جاهز' ? `
-                            <button type="button" onclick="markOrderAsReady('${order.id}')"
-                                class="px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
-                                <i class="fa-solid fa-bell"></i>
-                                <span>تم تجهيز طلبيتك</span>
-                            </button>
-                        ` : `
-                            <div class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span>تم إشعار الزبون بأن الطلب جاهز</span>
+                        <!-- Owner Action Controls: Prep Time & Ready Bell Button -->
+                        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs font-bold text-slate-600 ml-1">وقت التحضير:</span>
+                                ${[10, 15, 30, 45].map(mins => `
+                                    <button type="button" onclick="setOrderPrepTime('${order.id}', ${mins})"
+                                        class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${order.prepTime === mins + ' دقيقة' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                                        ${mins} د
+                                    </button>
+                                `).join('')}
                             </div>
-                        `}
+
+                            ${!isReady ? `
+                                <button type="button" onclick="markOrderAsReady('${order.id}')"
+                                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
+                                    <i class="fa-solid fa-bell"></i>
+                                    <span>تم تجهيز طلبيتك</span>
+                                </button>
+                            ` : `
+                                <span class="text-xs font-extrabold text-emerald-600 flex items-center gap-1">
+                                    <i class="fa-solid fa-check-double"></i> تم إرسال إشعار الجاهزية للزبون
+                                </span>
+                            `}
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
-        function getStatusBadgeClass(status) {
-            if (status === 'قيد التجهيز' || status === 'جديد') return 'bg-amber-100 text-amber-800';
-            if (status === 'جاهز') return 'bg-emerald-100 text-emerald-700';
-            return 'bg-slate-100 text-slate-700';
-        }
+        // ==================== REAL-TIME SYNC POLLING ====================
+        setInterval(() => {
+            const latestOrders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
 
-        function setOrderPrepTime(orderId, prepTime) {
-            const idx = orders.findIndex(o => o.id === orderId);
-            if (idx !== -1) {
-                orders[idx].prepTime = prepTime;
-                saveOrders();
-                renderOwnerDashboard();
-                showToast(`تم تحديد وقت التحضير (${prepTime}) وإرساله للزبون`);
+            if (currentOwnerStore) {
+                const storeOrders = latestOrders.filter(o => o.storeId === currentOwnerStore.id);
+                if (storeOrders.length > lastOwnerOrdersCount) {
+                    const newest = storeOrders[0];
+                    lastOwnerOrdersCount = storeOrders.length;
+                    orders = latestOrders;
+                    renderOwnerDashboard();
+                    playStoreBellSound(false);
+
+                    document.getElementById('owner-banner-title').textContent = `طلب جديد من ${newest.customerName}`;
+                    document.getElementById('owner-banner-text').textContent = `رقم الطلب ${newest.id} • المبلغ ₪${newest.total}`;
+                    document.getElementById('owner-new-order-banner').classList.remove('hidden');
+                }
             }
-        }
 
-        function markOrderAsReady(orderId) {
-            const idx = orders.findIndex(o => o.id === orderId);
-            if (idx !== -1) {
-                orders[idx].status = 'جاهز';
-                saveOrders();
-                renderOwnerDashboard();
-                showToast('تم إرسال إشعار وصوت جرس للزبون: طلبيتك لقد جهزت! 🔔');
+            if (currentCustomer && activeTrackedOrderId) {
+                syncCustomerLiveTracker(true);
             }
-        }
+        }, 2000);
+
+        // ==================== APP INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            setupOtpBoxes();
+            if (currentOwnerStore) {
+                enterStoreDashboard();
+            } else if (currentCustomer) {
+                enterCustomerPortal();
+            }
+        });
     </script>
 </body>
 </html>
