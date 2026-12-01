@@ -92,9 +92,46 @@
             animation: ringBell 0.8s ease-in-out infinite;
             transform-origin: top center;
         }
+        /* Welcome Splash Screen Animations */
+        @keyframes splashBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.04); }
+        }
+        @keyframes splashProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .splash-logo-anim {
+            animation: splashBounce 2s ease-in-out infinite;
+        }
+        .splash-progress-bar {
+            animation: splashProgress 4s linear forwards;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 4-Second Welcome Splash Screen -->
+    <div id="welcome-splash" class="fixed inset-0 z-[100] bg-gradient-to-br from-brand-600 via-orange-500 to-amber-500 flex flex-col items-center justify-center p-6 text-white transition-opacity duration-500">
+        <div class="flex flex-col items-center text-center max-w-xs w-full fade-in">
+            <!-- App Logo -->
+            <div class="w-28 h-28 bg-white/20 backdrop-blur-md rounded-[32px] p-3 shadow-2xl border border-white/30 flex items-center justify-center mb-6 splash-logo-anim">
+                <div class="w-full h-full bg-white rounded-[22px] flex flex-col items-center justify-center text-brand-600 shadow-inner">
+                    <i class="fa-solid fa-bag-shopping text-4xl mb-1"></i>
+                    <span class="font-black text-lg leading-none tracking-tight text-slate-900">اطلب</span>
+                </div>
+            </div>
+
+            <!-- Welcome Text -->
+            <h1 class="text-3xl sm:text-4xl font-black tracking-tight drop-shadow-sm mb-2">أهلاً وسهلاً فيك</h1>
+            <p class="text-sm text-brand-50 font-semibold opacity-90">منصة اطلب • كل احتياجاتك توصلك بسرعة</p>
+
+            <!-- 4-Second Smooth Loading Bar -->
+            <div class="w-48 h-1.5 bg-white/25 rounded-full overflow-hidden mt-8">
+                <div class="h-full bg-white rounded-full splash-progress-bar"></div>
+            </div>
+        </div>
+    </div>
 
     <!-- Customer Order Ready Bell Banner (Appears when store marks order ready) -->
     <div id="customer-ready-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[94%] sms-toast">
@@ -1607,6 +1644,15 @@
         }, 2000);
 
         // ==================== APP INITIALIZATION (AUTO-RESTORE SESSION) ====================
+        function hideWelcomeSplash() {
+            const splash = document.getElementById('welcome-splash');
+            if (!splash) return;
+            splash.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                splash.classList.add('hidden');
+            }, 500);
+        }
+
         function restoreSavedSession() {
             setupOtpBoxes();
             const savedOwner = getPersistentData('otlob_session_owner');
@@ -1619,6 +1665,9 @@
                 currentCustomer = savedCustomer;
                 enterCustomerPortal();
             }
+
+            // Show welcome splash screen for 4 seconds on load
+            setTimeout(hideWelcomeSplash, 4000);
         }
 
         if (document.readyState === 'loading') {
