@@ -101,11 +101,19 @@
             0% { width: 0%; }
             100% { width: 100%; }
         }
+        @keyframes arrowLaunch {
+            0% { right: 0%; transform: translateX(0) scale(0.95); }
+            15% { right: 6%; transform: translateX(0) scale(1.05); }
+            100% { right: 100%; transform: translateX(100%) scale(1.1); }
+        }
         .splash-logo-anim {
             animation: splashBounce 2s ease-in-out infinite;
         }
         .splash-progress-bar {
-            animation: splashProgress 4s linear forwards;
+            animation: splashProgress 4s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+        .splash-arrow-head {
+            animation: arrowLaunch 4s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
         }
     </style>
 </head>
@@ -126,9 +134,19 @@
             <h1 class="text-3xl sm:text-4xl font-black tracking-tight drop-shadow-sm mb-2">أهلاً وسهلاً فيك</h1>
             <p class="text-sm text-brand-50 font-semibold opacity-90">منصة اطلب • كل احتياجاتك توصلك بسرعة</p>
 
-            <!-- 4-Second Smooth Loading Bar -->
-            <div class="w-48 h-1.5 bg-white/25 rounded-full overflow-hidden mt-8">
-                <div class="h-full bg-white rounded-full splash-progress-bar"></div>
+            <!-- 4-Second Dynamic Arrow Launch Loading Track -->
+            <div class="w-56 mt-8 relative flex items-center" dir="rtl">
+                <!-- Track Background -->
+                <div class="w-full h-2.5 bg-white/25 rounded-full overflow-hidden backdrop-blur-xs relative">
+                    <!-- Glowing Trail Fill -->
+                    <div class="h-full bg-gradient-to-l from-white/70 via-amber-100 to-white rounded-full splash-progress-bar shadow-[0_0_12px_rgba(255,255,255,0.9)]"></div>
+                </div>
+                <!-- Launching Arrow Head -->
+                <div class="absolute top-1/2 -translate-y-1/2 splash-arrow-head z-10 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-full bg-white text-brand-600 shadow-lg flex items-center justify-center border-2 border-amber-200">
+                        <i class="fa-solid fa-arrow-left text-sm font-black"></i>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
