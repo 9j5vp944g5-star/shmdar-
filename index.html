@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tone.js for Real-time Bell Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -79,9 +81,62 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        @keyframes ringBell {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(18deg); }
+            40% { transform: rotate(-16deg); }
+            60% { transform: rotate(12deg); }
+            80% { transform: rotate(-10deg); }
+        }
+        .bell-ringing {
+            animation: ringBell 0.8s ease-in-out infinite;
+            transform-origin: top center;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Customer Order Ready Bell Banner (Appears when store marks order ready) -->
+    <div id="customer-ready-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[94%] sms-toast">
+        <div class="bg-emerald-950/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-2xl border-2 border-emerald-400">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-lg">
+                        <i class="fa-solid fa-bell text-2xl bell-ringing"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-extrabold text-emerald-300 uppercase tracking-wider">تنبيه مباشر من المتجر</span>
+                        <h4 class="text-base font-black text-white mt-0.5">طلبيتك لقد جهزت! 🎉</h4>
+                        <p id="ready-banner-text" class="text-xs text-emerald-100 mt-0.5"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="hideReadyBanner()" class="text-emerald-300 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Owner New Order Bell Banner -->
+    <div id="owner-new-order-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[94%] sms-toast">
+        <div class="bg-slate-900/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-2xl border-2 border-brand-500">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-500 text-white flex items-center justify-center shrink-0 shadow-lg">
+                        <i class="fa-solid fa-bell text-2xl bell-ringing"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-extrabold text-brand-400">طلب جديد وارد الآن!</span>
+                        <h4 id="owner-banner-title" class="text-base font-black text-white mt-0.5">وصل طلب جديد لمتجرك</h4>
+                        <p id="owner-banner-text" class="text-xs text-slate-300 mt-0.5"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="hideOwnerBanner()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Interactive Simulated Phone SMS Notification Banner (Top of Screen) -->
     <div id="sms-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] sms-toast">
@@ -309,12 +364,40 @@
                     </button>
 
                     <!-- Logout -->
-                    <button type="button" onclick="logoutUser()" title="تسجيل الخروج" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 flex items-center justify-center transition">
+                    <button type="button" onclick="logoutUser()" class="px-3 h-10 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs flex items-center gap-1.5 transition">
                         <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>تسجيل خروج</span>
                     </button>
                 </div>
             </div>
         </header>
+
+        <!-- Live Active Order Status Strip (Appears at Top when Customer has an Active Order) -->
+        <div id="live-order-tracker" class="hidden bg-slate-900 text-white border-b border-slate-800 shadow-md">
+            <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <!-- Online Indicator -->
+                    <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>أونلاين</span>
+                    </span>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="tracker-status-badge" class="text-sm font-black text-amber-400">طلبك قيد التجهيز</span>
+                            <span id="tracker-store-name" class="text-xs text-slate-300"></span>
+                        </div>
+                        <p id="tracker-prep-time" class="text-[11px] text-slate-400 mt-0.5">بانتظار تأكيد وقت التحضير من المتجر...</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span id="tracker-order-id" class="text-[11px] font-mono bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300"></span>
+                    <button type="button" id="tracker-dismiss-btn" onclick="dismissCompletedTracker()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                        تم الاستلام ✓
+                    </button>
+                </div>
+            </div>
+        </div>
 
         <!-- Customer Main Content Area -->
         <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
@@ -457,13 +540,27 @@
                     </button>
                     <button type="button" onclick="logoutUser()" class="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
                         <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>خروج</span>
+                        <span>تسجيل خروج</span>
                     </button>
                 </div>
             </div>
         </header>
 
         <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+            <!-- Sound Activation & Online Store Status Bar -->
+            <div class="bg-white rounded-2xl p-3.5 mb-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold px-3 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>المتجر أونلاين ويستقبل الطلبات</span>
+                    </span>
+                </div>
+                <button type="button" onclick="playStoreBellSound(true)" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-volume-high text-brand-600"></i>
+                    <span>تجربة صوت جرس الطلبات</span>
+                </button>
+            </div>
+
             <!-- Stats Cards -->
             <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -510,8 +607,8 @@
                 logoSub: 'سوبرماركت ومواد تموينية',
                 icon: 'fa-basket-shopping',
                 color: 'bg-emerald-600',
-                username: 'admin1',
-                password: '1234',
+                username: 'albaraka',
+                password: '111',
                 products: [
                     { id: 'p101', name: 'حليب طازج كامل الدسم 1 لتر', price: 7, emoji: '🥛', desc: 'حليب طازج مبستر يومياً' },
                     { id: 'p102', name: 'كرتونة بيض بلدي (30 حبة)', price: 32, emoji: '🥚', desc: 'بيض طازج حجم كبير' },
@@ -534,8 +631,8 @@
                 logoSub: 'Sweets & Bakery',
                 icon: 'fa-bread-slice',
                 color: 'bg-amber-600',
-                username: 'admin2',
-                password: '1234',
+                username: 'alsultan',
+                password: '222',
                 products: [
                     { id: 'p201', name: 'ربطة خبز طابون طازج', price: 8, emoji: '🫓', desc: 'مخبوز على الحجر ساخن' },
                     { id: 'p202', name: 'كيلو كنافة نابلسية خشنة', price: 48, emoji: '🥮', desc: 'بالجبنة العكاوية والقطر' },
@@ -556,8 +653,8 @@
                 logoSub: 'ملحمة ومشاوي طازجة',
                 icon: 'fa-drumstick-bite',
                 color: 'bg-rose-600',
-                username: 'admin3',
-                password: '1234',
+                username: 'alaqsa',
+                password: '333',
                 products: [
                     { id: 'p301', name: 'كيلو لحم خروف بلدي مفروم', price: 75, emoji: '🥩', desc: 'طازج يفرم عند الطلب' },
                     { id: 'p302', name: 'كيلو صدر دجاج فيليه منظف', price: 34, emoji: '🍗', desc: 'شرائح طازجة بدون عظم' },
@@ -578,8 +675,8 @@
                 logoSub: 'Fresh Market',
                 icon: 'fa-apple-whole',
                 color: 'bg-lime-600',
-                username: 'admin4',
-                password: '1234',
+                username: 'altazaj',
+                password: '444',
                 products: [
                     { id: 'p401', name: 'بندورة بلدية حمراء (2 كغم)', price: 10, emoji: '🍅', desc: 'قطف اليوم طازجة' },
                     { id: 'p402', name: 'خيار بلدي مقرمش (2 كغم)', price: 11, emoji: '🥒', desc: 'طازج وممتاز للسلطة' },
@@ -589,21 +686,64 @@
             }
         ];
 
-        // Load or initialize database (v2 key to load enriched store card details cleanly)
-        let stores = JSON.parse(localStorage.getItem('otlob_stores_il_v2')) || DEFAULT_STORES;
+        // Load or initialize database (v3 key with dedicated store credentials & persistent login)
+        let stores = JSON.parse(localStorage.getItem('otlob_stores_il_v3')) || DEFAULT_STORES;
         let orders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
 
-        function saveStores() { localStorage.setItem('otlob_stores_il_v2', JSON.stringify(stores)); }
+        function saveStores() { localStorage.setItem('otlob_stores_il_v3', JSON.stringify(stores)); }
         function saveOrders() { localStorage.setItem('otlob_orders_il', JSON.stringify(orders)); }
 
-        // App Runtime State
+        // App Runtime State (Persistent login in localStorage so user stays logged in!)
         let generatedOtp = '';
         let pendingCustomer = null;
-        let currentCustomer = JSON.parse(sessionStorage.getItem('otlob_current_customer')) || null;
-        let currentStoreOwner = JSON.parse(sessionStorage.getItem('otlob_current_owner')) || null;
+        let currentCustomer = JSON.parse(localStorage.getItem('otlob_saved_customer')) || null;
+        let currentStoreOwner = JSON.parse(localStorage.getItem('otlob_saved_owner')) || null;
+        let dismissedOrderIds = JSON.parse(localStorage.getItem('otlob_dismissed_orders')) || [];
         let activeStoreId = null;
         let cart = [];
         let selectedPayment = 'cash';
+
+        // ==================== SOUND EFFECTS (BELLS VIA TONE.JS) ====================
+        async function playStoreBellSound(isTest = false) {
+            try {
+                await Tone.start();
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.4, sustain: 0.1, release: 0.8 }
+                }).toDestination();
+                const now = Tone.now();
+                synth.triggerAttackRelease('E5', '8n', now);
+                synth.triggerAttackRelease('G5', '8n', now + 0.16);
+                synth.triggerAttackRelease('C6', '4n', now + 0.32);
+                if (isTest) showToast('صوت جرس استقبال الطلبات يعمل بنجاح 🔔');
+            } catch (err) {
+                console.warn('Audio playback requires user interaction first', err);
+            }
+        }
+
+        async function playCustomerReadyBellSound() {
+            try {
+                await Tone.start();
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.01, decay: 0.5, sustain: 0.2, release: 1.0 }
+                }).toDestination();
+                const now = Tone.now();
+                synth.triggerAttackRelease('C5', '8n', now);
+                synth.triggerAttackRelease('E5', '8n', now + 0.14);
+                synth.triggerAttackRelease('G5', '8n', now + 0.28);
+                synth.triggerAttackRelease('C6', '2n', now + 0.42);
+            } catch (err) {
+                console.warn('Audio playback requires user interaction first', err);
+            }
+        }
+
+        // Unlock audio context on first user click anywhere
+        document.addEventListener('click', () => {
+            if (window.Tone && Tone.context && Tone.context.state !== 'running') {
+                Tone.start().catch(() => {});
+            }
+        }, { once: true });
 
         // ==================== INITIALIZATION ====================
         window.addEventListener('DOMContentLoaded', () => {
@@ -615,52 +755,76 @@
                 enterStoreDashboard();
             }
         });
-
-        function setupOtpBoxes() {
-            const boxes = document.querySelectorAll('.otp-box');
-            boxes.forEach((box, index) => {
-                box.addEventListener('input', (e) => {
-                    e.target.value = e.target.value.replace(/[^0-9]/g, '');
-                    if (e.target.value && index < boxes.length - 1) {
-                        boxes[index + 1].focus();
-                    }
-                });
-                box.addEventListener('keydown', (e) => {
-                    if (e.key === 'Backspace' && !e.target.value && index > 0) {
-                        boxes[index - 1].focus();
-                    }
-                });
-                box.addEventListener('paste', (e) => {
-                    e.preventDefault();
-                    const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '').slice(0, 4);
-                    pasted.split('').forEach((char, i) => {
-                        if (boxes[i]) boxes[i].value = char;
-                    });
-                    if (pasted.length > 0) {
-                        boxes[Math.min(pasted.length - 1, 3)].focus();
-                    }
-                });
-            });
-        }
-
-        function getEnteredOtp() {
-            return Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
-        }
-
-        function clearOtpBoxes() {
-            document.querySelectorAll('.otp-box').forEach(b => b.value = '');
-        }
-
-        // Real-time sync across browser tabs
+        // Real-time sync across browser tabs + Polling fallback
         window.addEventListener('storage', (e) => {
             if (e.key === 'otlob_orders_il') {
-                orders = JSON.parse(e.newValue) || [];
-                if (currentStoreOwner) {
-                    renderOwnerDashboard();
-                    showToast('وصل طلب جديد لمتجرك الآن!', 'fa-bell text-emerald-400');
-                }
+                const updatedOrders = JSON.parse(e.newValue) || [];
+                handleOrdersSync(updatedOrders);
             }
         });
+
+        setInterval(() => {
+            const latestOrders = JSON.parse(localStorage.getItem('otlob_orders_il')) || [];
+            if (JSON.stringify(latestOrders) !== JSON.stringify(orders)) {
+                handleOrdersSync(latestOrders);
+            }
+        }, 1500);
+
+        function handleOrdersSync(updatedOrders) {
+            const oldOrders = orders;
+            orders = updatedOrders;
+
+            // 1. If Store Owner is logged in: check if a new order arrived for this store
+            if (currentStoreOwner) {
+                const oldStoreOrders = oldOrders.filter(o => o.storeId === currentStoreOwner.id);
+                const newStoreOrders = orders.filter(o => o.storeId === currentStoreOwner.id);
+                if (newStoreOrders.length > oldStoreOrders.length) {
+                    const newest = newStoreOrders[0];
+                    playStoreBellSound();
+                    showOwnerNewOrderBanner(newest);
+                }
+                renderOwnerDashboard();
+            }
+
+            // 2. If Customer is logged in: check if their order just became "جاهز"
+            if (currentCustomer) {
+                const myOldOrders = oldOrders.filter(o => o.customerPhone === currentCustomer.phone);
+                const myNewOrders = orders.filter(o => o.customerPhone === currentCustomer.phone);
+
+                myNewOrders.forEach(newOrd => {
+                    const prevOrd = myOldOrders.find(o => o.id === newOrd.id);
+                    if (prevOrd && prevOrd.status !== 'جاهز' && newOrd.status === 'جاهز') {
+                        playCustomerReadyBellSound();
+                        showCustomerReadyBanner(newOrd);
+                    }
+                });
+
+                updateCustomerLiveTracker();
+            }
+        }
+
+        function showOwnerNewOrderBanner(order) {
+            document.getElementById('owner-banner-title').textContent = `طلب جديد من ${order.customerName}`;
+            document.getElementById('owner-banner-text').textContent = `المبلغ: ${order.total} ₪ • هاتف: ${order.customerPhone}`;
+            document.getElementById('owner-new-order-banner').classList.remove('hidden');
+            clearTimeout(window.ownerBannerTimer);
+            window.ownerBannerTimer = setTimeout(hideOwnerBanner, 7000);
+        }
+
+        function hideOwnerBanner() {
+            document.getElementById('owner-new-order-banner').classList.add('hidden');
+        }
+
+        function showCustomerReadyBanner(order) {
+            document.getElementById('ready-banner-text').textContent = `طلبيتك من "${order.storeName}" (رقم ${order.id}) أصبحت جاهزة للاستلام الآن!`;
+            document.getElementById('customer-ready-banner').classList.remove('hidden');
+            clearTimeout(window.readyBannerTimer);
+            window.readyBannerTimer = setTimeout(hideReadyBanner, 9000);
+        }
+
+        function hideReadyBanner() {
+            document.getElementById('customer-ready-banner').classList.add('hidden');
+        }
 
         // ==================== UI HELPERS ====================
         function showToast(msg, iconClass = 'fa-circle-check text-emerald-400') {
@@ -807,11 +971,109 @@
             if (entered === generatedOtp) {
                 hideSmsBanner();
                 currentCustomer = pendingCustomer;
-                sessionStorage.setItem('otlob_current_customer', JSON.stringify(currentCustomer));
+                localStorage.setItem('otlob_saved_customer', JSON.stringify(currentCustomer));
                 enterCustomerApp();
                 showToast(`أهلاً بك ${currentCustomer.fname} في منصة اطلب!`, 'fa-circle-check text-emerald-400');
             } else {
                 showToast('كود التحقق غير صحيح، تأكد من الرسالة أعلى الشاشة', 'fa-circle-xmark text-red-400');
+            }
+        }
+
+        function handleOwnerLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('owner-username').value.trim();
+            const pass = document.getElementById('owner-password').value.trim();
+
+            const matchedStore = stores.find(s => s.username === user && s.password === pass);
+            if (!matchedStore) {
+                openModal({
+                    title: 'خطأ في تسجيل الدخول',
+                    body: 'اسم المستخدم أو كلمة المرور غير صحيحة. يمكنك الضغط على "عرض البيانات" لمعرفة الحسابات المعتمدة.',
+                    type: 'error'
+                });
+                return;
+            }
+
+            currentStoreOwner = matchedStore;
+            localStorage.setItem('otlob_saved_owner', JSON.stringify(currentStoreOwner));
+            enterStoreDashboard();
+        }
+
+        function logoutUser() {
+            currentCustomer = null;
+            currentStoreOwner = null;
+            cart = [];
+            activeStoreId = null;
+            localStorage.removeItem('otlob_saved_customer');
+            localStorage.removeItem('otlob_saved_owner');
+
+            document.getElementById('live-order-tracker').classList.add('hidden');
+            document.getElementById('view-customer').classList.add('hidden');
+            document.getElementById('view-owner').classList.add('hidden');
+            document.getElementById('view-auth').classList.remove('hidden');
+            switchAuthMode('customer');
+            showToast('تم تسجيل الخروج بنجاح');
+        }
+
+        // ==================== CUSTOMER SHOPPING FLOW ====================
+        function enterCustomerApp() {
+            document.getElementById('view-auth').classList.add('hidden');
+            document.getElementById('view-owner').classList.add('hidden');
+            document.getElementById('view-customer').classList.remove('hidden');
+            document.getElementById('header-customer-name').textContent = `مرحباً، ${currentCustomer.fullName}`;
+            updateCartUI();
+            updateCustomerLiveTracker();
+            showStoresList();
+        }
+
+        function updateCustomerLiveTracker() {
+            if (!currentCustomer) return;
+            const tracker = document.getElementById('live-order-tracker');
+            const myActiveOrders = orders.filter(
+                o => o.customerPhone === currentCustomer.phone && !dismissedOrderIds.includes(o.id)
+            );
+
+            if (myActiveOrders.length === 0) {
+                tracker.classList.add('hidden');
+                return;
+            }
+
+            const latestOrder = myActiveOrders[0];
+            tracker.classList.remove('hidden');
+
+            const statusBadge = document.getElementById('tracker-status-badge');
+            const storeNameEl = document.getElementById('tracker-store-name');
+            const prepTimeEl = document.getElementById('tracker-prep-time');
+            const orderIdEl = document.getElementById('tracker-order-id');
+            const dismissBtn = document.getElementById('tracker-dismiss-btn');
+
+            storeNameEl.textContent = `• ${latestOrder.storeName}`;
+            orderIdEl.textContent = latestOrder.id;
+
+            if (latestOrder.status === 'جاهز') {
+                statusBadge.className = 'text-sm font-black text-emerald-400';
+                statusBadge.textContent = '🎉 طلبيتك لقد جهزت!';
+                prepTimeEl.textContent = 'الطلب جاهز للاستلام الآن من المتجر';
+                dismissBtn.classList.remove('hidden');
+            } else {
+                statusBadge.className = 'text-sm font-black text-amber-400';
+                statusBadge.textContent = '⏳ طلبك قيد التجهيز';
+                prepTimeEl.textContent = latestOrder.prepTime
+                    ? `الوقت المتوقع للتحضير: ${latestOrder.prepTime}`
+                    : 'تم استلام طلبك وجاري تحديد وقت التحضير...';
+                dismissBtn.classList.add('hidden');
+            }
+        }
+
+        function dismissCompletedTracker() {
+            if (!currentCustomer) return;
+            const myActiveOrders = orders.filter(
+                o => o.customerPhone === currentCustomer.phone && !dismissedOrderIds.includes(o.id)
+            );
+            if (myActiveOrders.length > 0) {
+                dismissedOrderIds.push(myActiveOrders[0].id);
+                localStorage.setItem('otlob_dismissed_orders', JSON.stringify(dismissedOrderIds));
+                updateCustomerLiveTracker();
             }
         }
 
@@ -1087,7 +1349,8 @@
                 })),
                 total: total,
                 paymentMethod: 'دفع نقدي (كاش)',
-                status: 'جديد',
+                status: 'قيد التجهيز',
+                prepTime: '',
                 createdAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' - ' + new Date().toLocaleDateString('ar-EG')
             };
 
@@ -1097,12 +1360,13 @@
             cart = [];
             activeStoreId = null;
             updateCartUI();
+            updateCustomerLiveTracker();
 
             openModal({
                 title: 'تم إرسال طلبك بنجاح!',
-                body: `تم إرسال طلبك رقم (${newOrder.id}) إلى "${newOrder.storeName}" بنجاح. سيقوم صاحب المحل بتجهيزه والتواصل معك قريباً.`,
+                body: `تم إرسال طلبك رقم (${newOrder.id}) إلى "${newOrder.storeName}" بنجاح. يمكنك متابعة حالة الطلب في الشريط العلوي وسيصلك تنبيه صوتي فور تجهيزه.`,
                 type: 'success',
-                btnText: 'العودة للمتاجر'
+                btnText: 'متابعة الطلب'
             });
 
             showStoresList();
@@ -1238,7 +1502,7 @@
             if (!currentStoreOwner) return;
 
             const storeOrders = orders.filter(o => o.storeId === currentStoreOwner.id);
-            const pendingCount = storeOrders.filter(o => o.status === 'جديد' || o.status === 'قيد التجهيز').length;
+            const pendingCount = storeOrders.filter(o => o.status !== 'جاهز').length;
             const totalRevenue = storeOrders.reduce((sum, o) => sum + o.total, 0);
 
             document.getElementById('stat-total-orders').textContent = storeOrders.length;
@@ -1253,19 +1517,20 @@
                             <i class="fa-solid fa-inbox"></i>
                         </div>
                         <h3 class="font-bold text-slate-800">لا توجد طلبات واردة حالياً</h3>
-                        <p class="text-xs text-slate-500 mt-1">عندما يقوم أي زبون بالطلب من متجرك سيظهر الطلب هنا فوراً</p>
+                        <p class="text-xs text-slate-500 mt-1">عندما يقوم أي زبون بالطلب من متجرك سيصل مع صوت جرس فوراً</p>
                     </div>
                 `;
                 return;
             }
 
             container.innerHTML = storeOrders.map(order => `
-                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm fade-in">
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 ${order.status === 'جاهز' ? 'border-emerald-200' : 'border-amber-200'} shadow-sm fade-in">
                     <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="font-black text-slate-900 text-base">${order.id}</span>
                                 <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${getStatusBadgeClass(order.status)}">${order.status}</span>
+                                ${order.prepTime ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700"><i class="fa-regular fa-clock ml-1"></i>${order.prepTime}</span>` : ''}
                             </div>
                             <span class="text-xs text-slate-400 block mt-1">${order.createdAt}</span>
                         </div>
@@ -1293,7 +1558,7 @@
                                 <i class="fa-solid fa-phone"></i>
                             </div>
                             <div>
-                                <span class="text-[11px] text-slate-400 block">رقم الهاتف</span>
+                                <span class="text-[11px] text-slate-400 block">رقم هاتف الزبون</span>
                                 <strong class="text-slate-900" dir="ltr">${order.customerPhone}</strong>
                             </div>
                         </div>
@@ -1310,33 +1575,58 @@
                         `).join('')}
                     </div>
 
-                    <!-- Status Action Buttons -->
-                    <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
-                        <button type="button" onclick="updateOrderStatus('${order.id}', 'قيد التجهيز')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 transition">
-                            <i class="fa-solid fa-box-open ml-1"></i> قيد التجهيز
-                        </button>
-                        <button type="button" onclick="updateOrderStatus('${order.id}', 'تم التسليم')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition">
-                            <i class="fa-solid fa-check-double ml-1"></i> تم التسليم
-                        </button>
+                    <!-- Preparation Time Selector & "Order Ready" Action -->
+                    <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs font-bold text-slate-600 ml-1">وقت التحضير:</span>
+                            ${['10 دقائق', '20 دقيقة', '30 دقيقة', '45 دقيقة'].map(time => `
+                                <button type="button" onclick="setOrderPrepTime('${order.id}', '${time}')"
+                                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${order.prepTime === time ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">
+                                    ${time}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        ${order.status !== 'جاهز' ? `
+                            <button type="button" onclick="markOrderAsReady('${order.id}')"
+                                class="px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-bell"></i>
+                                <span>تم تجهيز طلبيتك</span>
+                            </button>
+                        ` : `
+                            <div class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>تم إشعار الزبون بأن الطلب جاهز</span>
+                            </div>
+                        `}
                     </div>
                 </div>
             `).join('');
         }
 
         function getStatusBadgeClass(status) {
-            if (status === 'جديد') return 'bg-amber-100 text-amber-700';
-            if (status === 'قيد التجهيز') return 'bg-blue-100 text-blue-700';
-            if (status === 'تم التسليم' || status === 'تم التوصيل') return 'bg-emerald-100 text-emerald-700';
+            if (status === 'قيد التجهيز' || status === 'جديد') return 'bg-amber-100 text-amber-800';
+            if (status === 'جاهز') return 'bg-emerald-100 text-emerald-700';
             return 'bg-slate-100 text-slate-700';
         }
 
-        function updateOrderStatus(orderId, newStatus) {
+        function setOrderPrepTime(orderId, prepTime) {
             const idx = orders.findIndex(o => o.id === orderId);
             if (idx !== -1) {
-                orders[idx].status = newStatus;
+                orders[idx].prepTime = prepTime;
                 saveOrders();
                 renderOwnerDashboard();
-                showToast(`تم تحديث حالة الطلب إلى "${newStatus}"`);
+                showToast(`تم تحديد وقت التحضير (${prepTime}) وإرساله للزبون`);
+            }
+        }
+
+        function markOrderAsReady(orderId) {
+            const idx = orders.findIndex(o => o.id === orderId);
+            if (idx !== -1) {
+                orders[idx].status = 'جاهز';
+                saveOrders();
+                renderOwnerDashboard();
+                showToast('تم إرسال إشعار وصوت جرس للزبون: طلبيتك لقد جهزت! 🔔');
             }
         }
     </script>
