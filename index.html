@@ -1005,6 +1005,29 @@
             switchAuthMode('customer');
             showToast('تم تسجيل الخروج بنجاح');
         }
+
+        // ==================== CUSTOMER PORTAL NAVIGATION & LOGO RENDERING ====================
+        function enterCustomerPortal() {
+            document.getElementById('view-auth').classList.add('hidden');
+            document.getElementById('view-owner').classList.add('hidden');
+            document.getElementById('view-customer').classList.remove('hidden');
+
+            document.getElementById('header-customer-name').textContent = `أهلاً، ${currentCustomer.fullName}`;
+            showStoresList();
+            updateCartUI();
+            syncCustomerLiveTracker(false);
+        }
+
+        function renderStoreLogoSVG(store) {
+            return `
+                <div class="w-24 h-24 rounded-full bg-emerald-950 text-white flex flex-col items-center justify-center shadow-lg border-4 border-emerald-100 logo-float mx-auto select-none">
+                    <span class="text-[10px] text-emerald-300 tracking-widest font-bold">─── ✦ ───</span>
+                    <span class="font-black text-xl leading-tight my-0.5 text-white">${store.logoTitle || store.name}</span>
+                    <span class="text-[9px] text-emerald-200 font-semibold">${store.logoSub || store.category}</span>
+                </div>
+            `;
+        }
+
         // Helper: Render Guaranteed High-Detail Transparent Chip Bag Visuals (Matching Real Packs)
         function renderProductVisual(prod) {
             const bagConfigs = {
@@ -1112,19 +1135,6 @@
             const finalTotal = rawSubtotal - discount;
 
             return { rawSubtotal, chipsCount, bundlesOfThree, discount, finalTotal };
-        }
-
-        // Helper: Render Real Product Photos with White Background Removal (mix-blend-multiply)
-        function renderProductVisual(prod) {
-            const fallback = prod.fallbackUrl || `https://placehold.co/240x300/ffffff/0f172a?text=${encodeURIComponent(prod.name)}`;
-            return `
-                <div class="w-28 h-36 mx-auto flex items-center justify-center bg-white">
-                    <img src="${prod.imageUrl}"
-                         alt="${prod.name}"
-                         onerror="this.onerror=null; this.src='${fallback}';"
-                         class="max-h-36 w-auto object-contain mix-blend-multiply select-none pointer-events-none">
-                </div>
-            `;
         }
 
         function showStoresList() {
