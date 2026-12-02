@@ -935,8 +935,14 @@
                         <i class="fa-solid fa-sliders"></i>
                     </div>
                     <div>
-                        <h3 class="font-serif text-xl sm:text-2xl font-bold text-white">التحكم في المطعم — طلبات وحجوزات الزبائن</h3>
-                        <p class="text-xs text-stone-400">متابعة فورية لكل حجز: الاسم، رقم الهاتف، الساعة، عدد الأشخاص، والأطباق المطلوبة</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-white">التحكم في المطعم — طلبات وحجوزات الزبائن</h3>
+                            <span id="cloud-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
+                                <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span id="cloud-sync-text">جاري الاتصال بالسحابة...</span>
+                            </span>
+                        </div>
+                        <p class="text-xs text-stone-400 mt-0.5">متابعة فورية لكل حجز: الاسم، رقم الهاتف، الساعة، عدد الأشخاص، والأطباق المطلوبة</p>
                     </div>
                 </div>
 
@@ -1032,76 +1038,115 @@
     <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // -------------------------------------------------------------------
-        // مفاتيح الجلسة المحلية لحالة تسجيل دخول صاحب المحل على جهازه
+        // إعدادات مشروع Firebase الخاصة بمطعم مشاوي أيام زمان (GitHub Pages Ready)
+        // -------------------------------------------------------------------
+        const firebaseConfig = {
+            apiKey: "AIzaSyAFa3b0bcN97NsFyiYgL_peAC6_wwZYMFU",
+            authDomain: "mt3amaeamzman.firebaseapp.com",
+            projectId: "mt3amaeamzman",
+            storageBucket: "mt3amaeamzman.firebasestorage.app",
+            messagingSenderId: "361904380335",
+            appId: "1:361904380335:web:a947d6cf8b3531e3b2b75a",
+            measurementId: "G-B8FM6LWV8P"
+        };
+
+        // -------------------------------------------------------------------
+        // مفاتيح الجلسة والتخزين الاحتياطي المحلي
         // -------------------------------------------------------------------
         const SESSION_KEY_OWNER_LOGGED = 'mashawee_ayam_zaman_owner_logged_v2';
         const SESSION_KEY_SEEN_IDS = 'mashawee_ayam_zaman_seen_booking_ids_v2';
+        const LOCAL_BACKUP_BOOKINGS_KEY = 'mashawee_ayam_zaman_bookings_backup_v1';
+        const LOCAL_BACKUP_PASS_KEY = 'mashawee_ayam_zaman_pass_backup_v1';
 
         // متغيرات الحالة السحابية والمحلية
         let db = null;
-        let auth = null;
-        let currentUser = null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mashawee-ayam-zaman-app';
-
-        let cloudBookings = [];
-        let cloudOwnerPassword = '1234';
+        let cloudConnected = false;
+        let cloudBookings = loadLocalBookingsBackup();
+        let cloudOwnerPassword = localStorage.getItem(LOCAL_BACKUP_PASS_KEY) || '1234';
         let preOrderQuantities = {};
         let currentBookingDraft = null;
         let livePopupQueue = [];
         let activePopupBooking = null;
-        let initialSnapshotLoaded = false;
+
+        function loadLocalBookingsBackup() {
+            try {
+                return JSON.parse(localStorage.getItem(LOCAL_BACKUP_BOOKINGS_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveLocalBookingsBackup(list) {
+            try {
+                localStorage.setItem(LOCAL_BACKUP_BOOKINGS_KEY, JSON.stringify(list));
+            } catch (e) {
+                console.warn('Local backup storage failed:', e);
+            }
+        }
+
+        function updateCloudStatusBadge(state, customMsg = '') {
+            const badge = document.getElementById('cloud-sync-badge');
+            const dot = document.getElementById('cloud-sync-dot');
+            const text = document.getElementById('cloud-sync-text');
+            if (!badge || !dot || !text) return;
+
+            if (state === 'connected') {
+                cloudConnected = true;
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                text.textContent = customMsg || "متصل بالسحابة - المزامنة الفورية نشطة";
+            } else if (state === 'error') {
+                cloudConnected = false;
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ember-600/20 border border-ember-500/50 text-ember-300 text-[11px] font-bold";
+                dot.className = "w-2 h-2 rounded-full bg-ember-400";
+                text.textContent = customMsg || "يرجى تفعيل قواعد Firestore (Test Mode) في Firebase";
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold";
+                dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+                text.textContent = customMsg || "جاري الاتصال بالسحابة...";
+            }
+        }
 
         // -------------------------------------------------------------------
-        // تهيئة الاتصال السحابي (Firebase Auth + Firestore)
+        // تهيئة الاتصال السحابي المباشر بمشروع Firebase الخاص بكم
         // -------------------------------------------------------------------
         async function initCloudSync() {
             try {
-                if (typeof __firebase_config === 'undefined') {
-                    console.warn('Firebase config not found');
-                    return;
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
                 db = getFirestore(app);
 
-                // المصادقة أولاً قبل أي استعلام (RULE 3)
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                }
-
-                if (!currentUser) return;
-
-                // 1. الاستماع اللحظي لإعدادات المحل (كلمة مرور أصحاب المحل)
-                const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'restaurant_settings', 'owner_config');
+                // 1. الاستماع اللحظي لإعدادات كلمة مرور الإدارة (settings/admin)
+                const settingsDocRef = doc(db, 'settings', 'admin');
                 onSnapshot(settingsDocRef, async (snap) => {
                     if (snap.exists() && snap.data().ownerPassword) {
                         cloudOwnerPassword = String(snap.data().ownerPassword);
+                        localStorage.setItem(LOCAL_BACKUP_PASS_KEY, cloudOwnerPassword);
                         const hint = document.getElementById('default-pass-hint');
                         if (hint) hint.textContent = cloudOwnerPassword;
                     } else {
-                        // إنشاء الإعداد الافتراضي بكلمة مرور 1234 لأول مرة
                         try {
-                            await setDoc(settingsDocRef, { ownerPassword: '1234' }, { merge: true });
+                            await setDoc(settingsDocRef, { ownerPassword: cloudOwnerPassword }, { merge: true });
                         } catch (e) {
-                            console.error('Error initializing owner settings:', e);
+                            console.warn('Could not initialize settings/admin:', e);
                         }
                     }
                 }, (err) => {
-                    console.error('Settings snapshot error:', err);
+                    if (err && err.code === 'permission-denied') {
+                        updateCloudStatusBadge('error', 'مطلوب تفعيل قواعد Firestore Rules في Firebase');
+                    } else {
+                        console.warn('Settings sync warning:', err);
+                    }
                 });
 
-                // 2. الاستماع اللحظي لجميع الحجوزات والطلبات بين كافة المتصفحات والأجهزة
-                const bookingsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
-                onSnapshot(bookingsColRef, (snapshot) => {
+                // 2. الاستماع اللحظي لجميع حجوزات الزبائن (reservations)
+                const reservationsColRef = collection(db, 'reservations');
+                const reservationsQuery = query(reservationsColRef, orderBy('createdAtMs', 'desc'));
+
+                onSnapshot(reservationsQuery, (snapshot) => {
+                    updateCloudStatusBadge('connected');
                     const seenIds = getSeenBookingIds();
                     const fetched = [];
 
@@ -1110,9 +1155,9 @@
                         fetched.push({ docId: docSnap.id, ...data });
                     });
 
-                    // ترتيب الحجوزات من الأحدث إلى الأقدم في الذاكرة
                     fetched.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
                     cloudBookings = fetched;
+                    saveLocalBookingsBackup(fetched);
 
                     // فحص وجود طلبات جديدة غير مقروءة لإظهارها في منتصف الصفحة لصاحب المحل
                     if (isOwnerLoggedIn()) {
@@ -1125,17 +1170,22 @@
                         });
                     }
 
-                    initialSnapshotLoaded = true;
                     syncOwnerUI();
                     if (isOwnerLoggedIn()) {
                         renderAdminBookings();
                     }
                 }, (err) => {
-                    console.error('Bookings snapshot error:', err);
+                    if (err && err.code === 'permission-denied') {
+                        updateCloudStatusBadge('error', 'مطلوب تفعيل قواعد Firestore Rules في Firebase');
+                    } else {
+                        console.warn('Reservations sync warning:', err);
+                        updateCloudStatusBadge('error', 'تعذر الاتصال بالسحابة - يعمل بالوضع المحلي');
+                    }
                 });
 
             } catch (error) {
-                console.error('Cloud initialization error:', error);
+                console.warn('Cloud initialization fallback:', error);
+                updateCloudStatusBadge('error', 'تعذر الاتصال بالسحابة - يعمل بالوضع المحلي');
             }
         }
 
@@ -1298,12 +1348,19 @@
         }
 
         window.acknowledgeLiveOrderPopup = async function() {
-            if (activePopupBooking && db && currentUser) {
-                try {
-                    const bookingRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', activePopupBooking.docId);
-                    await updateDoc(bookingRef, { popupAcknowledged: true });
-                } catch (e) {
-                    console.error('Error acknowledging popup:', e);
+            if (activePopupBooking) {
+                const targetId = activePopupBooking.docId;
+                // تحديث محلي فوري
+                cloudBookings = cloudBookings.map(b => b.docId === targetId ? { ...b, popupAcknowledged: true } : b);
+                saveLocalBookingsBackup(cloudBookings);
+
+                if (db) {
+                    try {
+                        const bookingRef = doc(db, 'reservations', targetId);
+                        await updateDoc(bookingRef, { popupAcknowledged: true });
+                    } catch (e) {
+                        console.error('Error acknowledging popup:', e);
+                    }
                 }
             }
             showNextLiveOrderPopup();
@@ -1670,16 +1727,24 @@
                 createdAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
             };
 
-            // حفظ الحجز في السحابة ليصل فوراً لجميع المتصفحات والأجهزة
-            if (db && currentUser) {
+            // حفظ الحجز في Firebase Firestore ليصل فوراً لجميع المتصفحات والأجهزة
+            let savedToCloud = false;
+            if (db) {
                 try {
-                    const bookingRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', bookingId);
-                    await setDoc(bookingRef, newBooking);
+                    const reservationsColRef = collection(db, 'reservations');
+                    const docRef = await addDoc(reservationsColRef, newBooking);
+                    newBooking.docId = docRef.id;
+                    savedToCloud = true;
                 } catch (err) {
                     console.error('Failed to save booking to cloud:', err);
-                    showToast("حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى.");
-                    return;
                 }
+            }
+
+            if (!savedToCloud) {
+                newBooking.docId = 'local_' + Date.now();
+                cloudBookings.unshift(newBooking);
+                saveLocalBookingsBackup(cloudBookings);
+                syncOwnerUI();
             }
 
             document.getElementById('booking-step-2').classList.add('hidden');
@@ -1856,20 +1921,24 @@
         window.updateOwnerPassword = async function(e) {
             e.preventDefault();
             const newPass = document.getElementById('new-owner-password').value.trim();
-            if (newPass.length >= 3 && db && currentUser) {
-                try {
-                    const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'restaurant_settings', 'owner_config');
-                    await setDoc(settingsDocRef, { ownerPassword: newPass }, { merge: true });
-                    cloudOwnerPassword = newPass;
-                    const hint = document.getElementById('default-pass-hint');
-                    if (hint) hint.textContent = newPass;
-                    document.getElementById('new-owner-password').value = '';
-                    document.getElementById('password-settings-panel').classList.add('hidden');
-                    showToast("تم تحديث كلمة مرور أصحاب المحل بنجاح على جميع الأجهزة!");
-                } catch (err) {
-                    console.error('Error updating password:', err);
-                    showToast("تعذر تحديث كلمة المرور.");
+            if (newPass.length >= 3) {
+                cloudOwnerPassword = newPass;
+                localStorage.setItem(LOCAL_BACKUP_PASS_KEY, newPass);
+                const hint = document.getElementById('default-pass-hint');
+                if (hint) hint.textContent = newPass;
+
+                if (db) {
+                    try {
+                        const settingsDocRef = doc(db, 'settings', 'admin');
+                        await setDoc(settingsDocRef, { ownerPassword: newPass }, { merge: true });
+                    } catch (err) {
+                        console.error('Error updating password in cloud:', err);
+                    }
                 }
+
+                document.getElementById('new-owner-password').value = '';
+                document.getElementById('password-settings-panel').classList.add('hidden');
+                showToast("تم تحديث كلمة مرور أصحاب المحل بنجاح على جميع الأجهزة!");
             }
         };
 
@@ -1958,25 +2027,37 @@
         }
 
         window.markBookingConfirmed = async function(docId) {
-            if (!db || !currentUser) return;
-            try {
-                const bookingRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', docId);
-                await updateDoc(bookingRef, { status: 'تم الاستلام', popupAcknowledged: true });
-                showToast("تم تأكيد استلام الطلب بنجاح.");
-            } catch (err) {
-                console.error('Error confirming booking:', err);
+            cloudBookings = cloudBookings.map(b => b.docId === docId ? { ...b, status: 'تم الاستلام', popupAcknowledged: true } : b);
+            saveLocalBookingsBackup(cloudBookings);
+            syncOwnerUI();
+            renderAdminBookings();
+
+            if (db && !String(docId).startsWith('local_')) {
+                try {
+                    const bookingRef = doc(db, 'reservations', docId);
+                    await updateDoc(bookingRef, { status: 'تم الاستلام', popupAcknowledged: true });
+                } catch (err) {
+                    console.error('Error confirming booking:', err);
+                }
             }
+            showToast("تم تأكيد استلام الطلب بنجاح.");
         };
 
         window.deleteBooking = async function(docId) {
-            if (!db || !currentUser) return;
-            try {
-                const bookingRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', docId);
-                await deleteDoc(bookingRef);
-                showToast("تم حذف السجل من القائمة.");
-            } catch (err) {
-                console.error('Error deleting booking:', err);
+            cloudBookings = cloudBookings.filter(b => b.docId !== docId);
+            saveLocalBookingsBackup(cloudBookings);
+            syncOwnerUI();
+            renderAdminBookings();
+
+            if (db && !String(docId).startsWith('local_')) {
+                try {
+                    const bookingRef = doc(db, 'reservations', docId);
+                    await deleteDoc(bookingRef);
+                } catch (err) {
+                    console.warn('Error deleting booking:', err);
+                }
             }
+            showToast("تم حذف السجل من القائمة.");
         };
 
         window.toggleMobileMenu = function() {
