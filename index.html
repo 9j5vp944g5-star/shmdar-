@@ -996,26 +996,325 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 13. البرمجة والتفاعل (JavaScript)                                     -->
+    <!-- 13. نافذة الإشعار الفوري في منتصف الصفحة لأصحاب المحل + زر "تم"     -->
     <!-- ===================================================================== -->
-    <script>
-        // -------------------------------------------------------------------
-        // مفاتيح التخزين المحلي لإدارة أصحاب المحل والحجوزات
-        // -------------------------------------------------------------------
-        const STORAGE_KEY_BOOKINGS = 'mashawee_ayam_zaman_bookings_v1';
-        const STORAGE_KEY_OWNER_PASS = 'mashawee_ayam_zaman_owner_pass_v1';
-        const STORAGE_KEY_OWNER_LOGGED = 'mashawee_ayam_zaman_owner_logged_v1';
+    <div id="owner-live-popup" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[60] hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="owner-live-popup-box" class="relative w-full max-w-lg rounded-3xl bg-charcoal-900 border-2 border-amber-500 p-6 sm:p-8 shadow-2xl shadow-amber-500/30 transform scale-95 transition-all duration-300 text-right">
+            <!-- شارة تنبيه حي -->
+            <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-800">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-2xl bg-ember-600 text-white flex items-center justify-center animate-bounce shadow-lg">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-serif text-xl sm:text-2xl font-bold text-white leading-tight">طلب / حجز جديد وصل الآن!</h3>
+                        <span class="text-xs text-amber-400 font-bold">إشعار فوري لإدارة مطعم مشاوي أيام زمان</span>
+                    </div>
+                </div>
+                <span id="popup-queue-badge" class="hidden px-3 py-1 rounded-full bg-ember-600/25 border border-ember-500/50 text-ember-300 text-xs font-black"></span>
+            </div>
 
-        // كميات الطعام المختارة أثناء الحجز { itemId: quantity }
+            <!-- تفاصيل الزبون والحجز -->
+            <div id="owner-live-popup-content" class="space-y-3 text-sm text-stone-200 mb-6">
+                <!-- يتم تعبئتها ديناميكياً عند وصول طلب -->
+            </div>
+
+            <!-- زر "تم" الكبير في أسفل النافذة -->
+            <button type="button" onclick="acknowledgeLiveOrderPopup()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-charcoal-950 font-black text-lg transition transform hover:-translate-y-0.5 shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check-circle text-xl"></i>
+                <span>تم</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 14. البرمجة والتفاعل + الربط السحابي اللحظي (Firebase Firestore)      -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // -------------------------------------------------------------------
+        // مفاتيح الجلسة المحلية لحالة تسجيل دخول صاحب المحل على جهازه
+        // -------------------------------------------------------------------
+        const SESSION_KEY_OWNER_LOGGED = 'mashawee_ayam_zaman_owner_logged_v2';
+        const SESSION_KEY_SEEN_IDS = 'mashawee_ayam_zaman_seen_booking_ids_v2';
+
+        // متغيرات الحالة السحابية والمحلية
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mashawee-ayam-zaman-app';
+
+        let cloudBookings = [];
+        let cloudOwnerPassword = '1234';
         let preOrderQuantities = {};
         let currentBookingDraft = null;
+        let livePopupQueue = [];
+        let activePopupBooking = null;
+        let initialSnapshotLoaded = false;
+
+        // -------------------------------------------------------------------
+        // تهيئة الاتصال السحابي (Firebase Auth + Firestore)
+        // -------------------------------------------------------------------
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    console.warn('Firebase config not found');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // المصادقة أولاً قبل أي استعلام (RULE 3)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                // 1. الاستماع اللحظي لإعدادات المحل (كلمة مرور أصحاب المحل)
+                const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'restaurant_settings', 'owner_config');
+                onSnapshot(settingsDocRef, async (snap) => {
+                    if (snap.exists() && snap.data().ownerPassword) {
+                        cloudOwnerPassword = String(snap.data().ownerPassword);
+                        const hint = document.getElementById('default-pass-hint');
+                        if (hint) hint.textContent = cloudOwnerPassword;
+                    } else {
+                        // إنشاء الإعداد الافتراضي بكلمة مرور 1234 لأول مرة
+                        try {
+                            await setDoc(settingsDocRef, { ownerPassword: '1234' }, { merge: true });
+                        } catch (e) {
+                            console.error('Error initializing owner settings:', e);
+                        }
+                    }
+                }, (err) => {
+                    console.error('Settings snapshot error:', err);
+                });
+
+                // 2. الاستماع اللحظي لجميع الحجوزات والطلبات بين كافة المتصفحات والأجهزة
+                const bookingsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
+                onSnapshot(bookingsColRef, (snapshot) => {
+                    const seenIds = getSeenBookingIds();
+                    const fetched = [];
+
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        fetched.push({ docId: docSnap.id, ...data });
+                    });
+
+                    // ترتيب الحجوزات من الأحدث إلى الأقدم في الذاكرة
+                    fetched.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                    cloudBookings = fetched;
+
+                    // فحص وجود طلبات جديدة غير مقروءة لإظهارها في منتصف الصفحة لصاحب المحل
+                    if (isOwnerLoggedIn()) {
+                        fetched.forEach((booking) => {
+                            const isUnacknowledged = booking.status === 'جديد' && !booking.popupAcknowledged;
+                            if (isUnacknowledged && !seenIds.includes(booking.docId)) {
+                                markIdAsSeenLocally(booking.docId);
+                                enqueueLiveOrderPopup(booking);
+                            }
+                        });
+                    }
+
+                    initialSnapshotLoaded = true;
+                    syncOwnerUI();
+                    if (isOwnerLoggedIn()) {
+                        renderAdminBookings();
+                    }
+                }, (err) => {
+                    console.error('Bookings snapshot error:', err);
+                });
+
+            } catch (error) {
+                console.error('Cloud initialization error:', error);
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // صوت جرس تنبيه مسموع عند وصول طلب جديد لصاحب المحل (Web Audio API)
+        // -------------------------------------------------------------------
+        function playNotificationChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const notes = [880, 1108.73, 1318.51]; // نغمة جرس دافئة واضحة
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + idx * 0.14 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.45);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.14);
+                    osc.stop(ctx.currentTime + idx * 0.14 + 0.48);
+                });
+            } catch (e) {
+                console.warn('Audio notification blocked until interaction:', e);
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // إدارة طابور الإشعار الفوري في منتصف الصفحة وزر "تم"
+        // -------------------------------------------------------------------
+        function getSeenBookingIds() {
+            try {
+                return JSON.parse(sessionStorage.getItem(SESSION_KEY_SEEN_IDS)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function markIdAsSeenLocally(docId) {
+            const seen = getSeenBookingIds();
+            if (!seen.includes(docId)) {
+                seen.push(docId);
+                sessionStorage.setItem(SESSION_KEY_SEEN_IDS, JSON.stringify(seen));
+            }
+        }
+
+        function enqueueLiveOrderPopup(booking) {
+            // تجنب التكرار في الطابور
+            if (activePopupBooking && activePopupBooking.docId === booking.docId) return;
+            if (livePopupQueue.some(b => b.docId === booking.docId)) return;
+
+            livePopupQueue.push(booking);
+            playNotificationChime();
+            if (!activePopupBooking) {
+                showNextLiveOrderPopup();
+            } else {
+                updateQueueBadge();
+            }
+        }
+
+        function updateQueueBadge() {
+            const badge = document.getElementById('popup-queue-badge');
+            if (!badge) return;
+            if (livePopupQueue.length > 0) {
+                badge.textContent = `+${livePopupQueue.length} طلبات إضافية`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function showNextLiveOrderPopup() {
+            if (livePopupQueue.length === 0) {
+                activePopupBooking = null;
+                closeLiveOrderPopupUI();
+                return;
+            }
+
+            activePopupBooking = livePopupQueue.shift();
+            updateQueueBadge();
+
+            const contentEl = document.getElementById('owner-live-popup-content');
+            const b = activePopupBooking;
+
+            const foodHtml = (b.items && b.items.length > 0)
+                ? `
+                    <div class="p-3.5 rounded-2xl bg-charcoal-950 border border-amber-500/35">
+                        <div class="flex items-center justify-between text-xs font-bold text-amber-400 mb-2">
+                            <span><i class="fa-solid fa-utensils ml-1"></i> الأصناف المطلوبة:</span>
+                            <span>الإجمالي: ${b.totalFoodPrice} ₪</span>
+                        </div>
+                        <ul class="space-y-1 text-xs sm:text-sm text-stone-100">
+                            ${b.items.map(item => `
+                                <li class="flex justify-between">
+                                    <span>• ${item.name} <strong class="text-amber-400">× ${item.qty}</strong></span>
+                                    <span class="text-stone-400">${item.subtotal} ₪</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `
+                : `
+                    <div class="p-3 rounded-2xl bg-charcoal-950 border border-stone-800 text-xs text-stone-300">
+                        <i class="fa-solid fa-chair text-amber-400 ml-1"></i> حجز طاولة فقط (بدون طلب طعام مسبق)
+                    </div>
+                `;
+
+            contentEl.innerHTML = `
+                <div class="p-4 rounded-2xl bg-charcoal-950 border border-stone-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-stone-400 text-xs">اسم الزبون:</span>
+                        <strong class="text-white text-base">${b.name}</strong>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-stone-400 text-xs">رقم الهاتف:</span>
+                        <div class="flex items-center gap-2">
+                            <a href="tel:${b.phone}" class="text-amber-400 font-black underline" dir="ltr">${b.phone}</a>
+                            <a href="https://wa.me/972${String(b.phone).replace(/^0/, '').replace(/\D/g, '')}" target="_blank" class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-stone-400 text-xs">التاريخ والساعة:</span>
+                        <strong class="text-white">${b.date} • الساعة ${b.time}</strong>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-stone-400 text-xs">عدد الأشخاص:</span>
+                        <strong class="text-amber-400">${b.guests} أشخاص</strong>
+                    </div>
+                    ${b.notes ? `
+                        <div class="pt-2 border-t border-stone-800 text-xs text-amber-300">
+                            <span class="text-stone-400">ملاحظات:</span> ${b.notes}
+                        </div>
+                    ` : ''}
+                </div>
+                ${foodHtml}
+            `;
+
+            const overlay = document.getElementById('owner-live-popup');
+            const box = document.getElementById('owner-live-popup-box');
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            });
+        }
+
+        function closeLiveOrderPopupUI() {
+            const overlay = document.getElementById('owner-live-popup');
+            const box = document.getElementById('owner-live-popup-box');
+            overlay.classList.add('opacity-0');
+            box.classList.remove('scale-100');
+            box.classList.add('scale-95');
+            setTimeout(() => overlay.classList.add('hidden'), 250);
+        }
+
+        window.acknowledgeLiveOrderPopup = async function() {
+            if (activePopupBooking && db && currentUser) {
+                try {
+                    const bookingRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', activePopupBooking.docId);
+                    await updateDoc(bookingRef, { popupAcknowledged: true });
+                } catch (e) {
+                    console.error('Error acknowledging popup:', e);
+                }
+            }
+            showNextLiveOrderPopup();
+        };
 
         // -------------------------------------------------------------------
         // 1. إدارة شاشة الترحيب (3 ثوانٍ بالضبط ثم الدخول للموقع)
         // -------------------------------------------------------------------
         let splashDismissed = false;
 
-        function hideSplashScreen() {
+        window.hideSplashScreen = function() {
             if (splashDismissed) return;
             splashDismissed = true;
             const splash = document.getElementById('welcome-splash');
@@ -1025,10 +1324,9 @@
                     splash.style.display = 'none';
                 }, 700);
             }
-        }
+        };
 
         window.addEventListener('DOMContentLoaded', () => {
-            // تحديث العداد التنازلي النصي (3 -> 2 -> 1)
             let secondsLeft = 3;
             const countdownEl = document.getElementById('splash-countdown');
             const interval = setInterval(() => {
@@ -1040,24 +1338,17 @@
                 }
             }, 1000);
 
-            // إخفاء شاشة الترحيب تلقائياً بعد 3000 مللي ثانية (3 ثوانٍ)
-            setTimeout(hideSplashScreen, 3000);
+            setTimeout(window.hideSplashScreen, 3000);
 
-            // ضبط تاريخ اليوم كافتراضي في نموذج الحجز
             const dateInput = document.getElementById('book-date');
             if (dateInput) {
                 dateInput.valueAsDate = new Date();
             }
 
-            // تهيئة كلمة المرور الافتراضية (1234) إن لم تكن محددة
-            if (!localStorage.getItem(STORAGE_KEY_OWNER_PASS)) {
-                localStorage.setItem(STORAGE_KEY_OWNER_PASS, '1234');
-            }
-
-            // عرض قائمة الطعام الأولية وقائمة اختيار الطعام للحجز وتحديث حالة الإدارة
             renderMenu('all');
             renderPreOrderList();
             syncOwnerUI();
+            initCloudSync();
         });
 
         // -------------------------------------------------------------------
@@ -1195,7 +1486,7 @@
             `).join('');
         }
 
-        function filterMenu(category) {
+        window.filterMenu = function(category) {
             document.querySelectorAll('.cat-btn').forEach(btn => {
                 if (btn.dataset.cat === category) {
                     btn.className = "cat-btn active px-5 py-2.5 rounded-xl font-bold text-sm transition bg-amber-500 text-charcoal-950 shadow-md";
@@ -1204,19 +1495,18 @@
                 }
             });
             renderMenu(category);
-        }
+        };
 
         // -------------------------------------------------------------------
         // 4. إدارة نافذة التواصل والطلب المباشر (Contact & Order Modal)
         // -------------------------------------------------------------------
-        function openContactModal(dishName = '') {
+        window.openContactModal = function(dishName = '') {
             const overlay = document.getElementById('contact-modal-overlay');
             const box = document.getElementById('contact-modal-box');
             const dishBanner = document.getElementById('selected-dish-banner');
             const dishNameEl = document.getElementById('selected-dish-name');
             const waLink = document.getElementById('whatsapp-order-link');
 
-            // تجهيز رسالة الواتساب الجاهزة
             let message = 'السلام عليكم مطعم مشاوي أيام زمان، أود الاستفسار / تقديم طلب.';
             if (dishName) {
                 dishNameEl.textContent = dishName;
@@ -1234,9 +1524,9 @@
                 box.classList.remove('scale-95');
                 box.classList.add('scale-100');
             });
-        }
+        };
 
-        function closeContactModal() {
+        window.closeContactModal = function() {
             const overlay = document.getElementById('contact-modal-overlay');
             const box = document.getElementById('contact-modal-box');
 
@@ -1247,19 +1537,18 @@
             setTimeout(() => {
                 overlay.classList.add('hidden');
             }, 300);
-        }
+        };
 
-        // إغلاق النافذة عند الضغط على زر Escape
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                closeContactModal();
-                closeOwnerLoginModal();
-                closeAdminDashboard();
+                window.closeContactModal();
+                window.closeOwnerLoginModal();
+                window.closeAdminDashboard();
             }
         });
 
         // -------------------------------------------------------------------
-        // 5. نظام حجز الطاولة من خطوتين (بيانات الزبون + اختيار الطعام أو التخطي)
+        // 5. نظام حجز الطاولة من خطوتين + الإرسال السحابي اللحظي
         // -------------------------------------------------------------------
         function renderPreOrderList() {
             const listEl = document.getElementById('pre-order-list');
@@ -1289,7 +1578,7 @@
             updatePreOrderSummary();
         }
 
-        function changePreOrderQty(itemId, delta) {
+        window.changePreOrderQty = function(itemId, delta) {
             const current = preOrderQuantities[itemId] || 0;
             const next = Math.max(0, current + delta);
             if (next === 0) {
@@ -1298,7 +1587,7 @@
                 preOrderQuantities[itemId] = next;
             }
             renderPreOrderList();
-        }
+        };
 
         function updatePreOrderSummary() {
             let totalCount = 0;
@@ -1316,7 +1605,7 @@
             if (totalEl) totalEl.textContent = `${totalPrice} ₪`;
         }
 
-        function goToFoodStep(e) {
+        window.goToFoodStep = function(e) {
             e.preventDefault();
             currentBookingDraft = {
                 name: document.getElementById('book-name').value.trim(),
@@ -1332,17 +1621,17 @@
 
             document.getElementById('step-badge-1').className = "px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
             document.getElementById('step-badge-2').className = "px-3 py-1 rounded-full bg-amber-500 text-charcoal-950";
-        }
+        };
 
-        function backToStep1() {
+        window.backToStep1 = function() {
             document.getElementById('booking-step-2').classList.add('hidden');
             document.getElementById('booking-step-1').classList.remove('hidden');
 
             document.getElementById('step-badge-1').className = "px-3 py-1 rounded-full bg-amber-500 text-charcoal-950";
             document.getElementById('step-badge-2').className = "px-3 py-1 rounded-full bg-charcoal-800 text-stone-400 border border-stone-700";
-        }
+        };
 
-        function finalizeBooking(skipFood) {
+        window.finalizeBooking = async function(skipFood) {
             if (!currentBookingDraft) return;
 
             const chosenItems = [];
@@ -1363,8 +1652,10 @@
                 }
             }
 
+            const bookingId = 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
             const newBooking = {
                 id: Date.now(),
+                createdAtMs: Date.now(),
                 name: currentBookingDraft.name,
                 phone: currentBookingDraft.phone,
                 guests: currentBookingDraft.guests,
@@ -1375,14 +1666,22 @@
                 totalFoodPrice: totalFoodPrice,
                 tableOnly: chosenItems.length === 0,
                 status: 'جديد',
+                popupAcknowledged: false,
                 createdAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
             };
 
-            const existingBookings = getBookings();
-            existingBookings.unshift(newBooking);
-            localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(existingBookings));
+            // حفظ الحجز في السحابة ليصل فوراً لجميع المتصفحات والأجهزة
+            if (db && currentUser) {
+                try {
+                    const bookingRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', bookingId);
+                    await setDoc(bookingRef, newBooking);
+                } catch (err) {
+                    console.error('Failed to save booking to cloud:', err);
+                    showToast("حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى.");
+                    return;
+                }
+            }
 
-            // عرض رسالة التأكيد للزبون
             document.getElementById('booking-step-2').classList.add('hidden');
             const confirmBox = document.getElementById('booking-confirmation');
             const confirmText = document.getElementById('booking-msg-text');
@@ -1394,11 +1693,10 @@
             confirmText.textContent = `أهلاً بك يا ${newBooking.name}! تم حجز طاولة لـ (${newBooking.guests}) بتاريخ ${newBooking.date} الساعة ${newBooking.time} على الرقم ${newBooking.phone}، ${foodSummary}`;
             confirmBox.classList.remove('hidden');
 
-            syncOwnerUI();
             showToast("تم إرسال حجزك وطلبك إلى إدارة المطعم بنجاح!");
-        }
+        };
 
-        function resetBookingFlow() {
+        window.resetBookingFlow = function() {
             preOrderQuantities = {};
             currentBookingDraft = null;
             document.getElementById('booking-step-1').reset();
@@ -1411,29 +1709,19 @@
 
             document.getElementById('step-badge-1').className = "px-3 py-1 rounded-full bg-amber-500 text-charcoal-950";
             document.getElementById('step-badge-2').className = "px-3 py-1 rounded-full bg-charcoal-800 text-stone-400 border border-stone-700";
-        }
+        };
 
         // -------------------------------------------------------------------
         // 6. نظام تسجيل دخول أصحاب المحل ولوحة "التحكم في المطعم"
         // -------------------------------------------------------------------
         function isOwnerLoggedIn() {
-            return localStorage.getItem(STORAGE_KEY_OWNER_LOGGED) === 'true';
-        }
-
-        function getBookings() {
-            try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKINGS)) || [];
-            } catch {
-                return [];
-            }
+            return sessionStorage.getItem(SESSION_KEY_OWNER_LOGGED) === 'true';
         }
 
         function syncOwnerUI() {
             const loggedIn = isOwnerLoggedIn();
-            const bookings = getBookings();
-            const newCount = bookings.filter(b => b.status === 'جديد').length;
+            const newCount = cloudBookings.filter(b => b.status === 'جديد').length;
 
-            // أزرار التحكم في المطعم (تظهر فقط عند تسجيل دخول أصحاب المحل)
             const navAdminBtn = document.getElementById('nav-admin-btn');
             const mobileAdminBtn = document.getElementById('mobile-admin-btn');
             const navBadge = document.getElementById('nav-orders-badge');
@@ -1471,15 +1759,15 @@
             }
         }
 
-        function handleOwnerAuthClick() {
+        window.handleOwnerAuthClick = function() {
             if (isOwnerLoggedIn()) {
-                openAdminDashboard();
+                window.openAdminDashboard();
             } else {
-                openOwnerLoginModal();
+                window.openOwnerLoginModal();
             }
-        }
+        };
 
-        function openOwnerLoginModal() {
+        window.openOwnerLoginModal = function() {
             const overlay = document.getElementById('owner-login-modal');
             const box = document.getElementById('owner-login-box');
             const input = document.getElementById('owner-password-input');
@@ -1494,43 +1782,50 @@
                 box.classList.add('scale-100');
                 input.focus();
             });
-        }
+        };
 
-        function closeOwnerLoginModal() {
+        window.closeOwnerLoginModal = function() {
             const overlay = document.getElementById('owner-login-modal');
             const box = document.getElementById('owner-login-box');
             overlay.classList.add('opacity-0');
             box.classList.remove('scale-100');
             box.classList.add('scale-95');
             setTimeout(() => overlay.classList.add('hidden'), 300);
-        }
+        };
 
-        function submitOwnerLogin(e) {
+        window.submitOwnerLogin = function(e) {
             e.preventDefault();
             const entered = document.getElementById('owner-password-input').value.trim();
-            const savedPass = localStorage.getItem(STORAGE_KEY_OWNER_PASS) || '1234';
 
-            if (entered === savedPass) {
-                localStorage.setItem(STORAGE_KEY_OWNER_LOGGED, 'true');
-                closeOwnerLoginModal();
+            if (entered === cloudOwnerPassword) {
+                sessionStorage.setItem(SESSION_KEY_OWNER_LOGGED, 'true');
+                window.closeOwnerLoginModal();
                 syncOwnerUI();
-                showToast("مرحباً بك! تم تفعيل خيار التحكم في المطعم.");
-                openAdminDashboard();
+                showToast("مرحباً بك! تم تفعيل استقبال الطلبات المباشر لأصحاب المحل.");
+
+                // إذا كانت هناك طلبات جديدة غير مؤكدة بعد، اعرضها فوراً في منتصف الصفحة
+                const seenIds = getSeenBookingIds();
+                cloudBookings.forEach((b) => {
+                    if (b.status === 'جديد' && !b.popupAcknowledged && !seenIds.includes(b.docId)) {
+                        markIdAsSeenLocally(b.docId);
+                        enqueueLiveOrderPopup(b);
+                    }
+                });
             } else {
                 document.getElementById('owner-login-error').classList.remove('hidden');
             }
-        }
+        };
 
-        function logoutOwner() {
-            localStorage.removeItem(STORAGE_KEY_OWNER_LOGGED);
-            closeAdminDashboard();
+        window.logoutOwner = function() {
+            sessionStorage.removeItem(SESSION_KEY_OWNER_LOGGED);
+            window.closeAdminDashboard();
             syncOwnerUI();
             showToast("تم تسجيل الخروج من حساب أصحاب المحل.");
-        }
+        };
 
-        function openAdminDashboard() {
+        window.openAdminDashboard = function() {
             if (!isOwnerLoggedIn()) {
-                openOwnerLoginModal();
+                window.openOwnerLoginModal();
                 return;
             }
             renderAdminBookings();
@@ -1542,56 +1837,62 @@
                 box.classList.remove('scale-95');
                 box.classList.add('scale-100');
             });
-        }
+        };
 
-        function closeAdminDashboard() {
+        window.closeAdminDashboard = function() {
             const overlay = document.getElementById('admin-dashboard-modal');
             const box = document.getElementById('admin-dashboard-box');
             overlay.classList.add('opacity-0');
             box.classList.remove('scale-100');
             box.classList.add('scale-95');
             setTimeout(() => overlay.classList.add('hidden'), 300);
-        }
+        };
 
-        function togglePasswordSettings() {
+        window.togglePasswordSettings = function() {
             const panel = document.getElementById('password-settings-panel');
             panel.classList.toggle('hidden');
-        }
+        };
 
-        function updateOwnerPassword(e) {
+        window.updateOwnerPassword = async function(e) {
             e.preventDefault();
             const newPass = document.getElementById('new-owner-password').value.trim();
-            if (newPass.length >= 3) {
-                localStorage.setItem(STORAGE_KEY_OWNER_PASS, newPass);
-                const hint = document.getElementById('default-pass-hint');
-                if (hint) hint.textContent = newPass;
-                document.getElementById('new-owner-password').value = '';
-                document.getElementById('password-settings-panel').classList.add('hidden');
-                showToast("تم تحديث كلمة مرور أصحاب المحل بنجاح!");
+            if (newPass.length >= 3 && db && currentUser) {
+                try {
+                    const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'restaurant_settings', 'owner_config');
+                    await setDoc(settingsDocRef, { ownerPassword: newPass }, { merge: true });
+                    cloudOwnerPassword = newPass;
+                    const hint = document.getElementById('default-pass-hint');
+                    if (hint) hint.textContent = newPass;
+                    document.getElementById('new-owner-password').value = '';
+                    document.getElementById('password-settings-panel').classList.add('hidden');
+                    showToast("تم تحديث كلمة مرور أصحاب المحل بنجاح على جميع الأجهزة!");
+                } catch (err) {
+                    console.error('Error updating password:', err);
+                    showToast("تعذر تحديث كلمة المرور.");
+                }
             }
-        }
+        };
 
         function renderAdminBookings() {
-            const bookings = getBookings();
             const container = document.getElementById('admin-bookings-list');
+            if (!container) return;
 
-            // تحديث الإحصائيات
-            document.getElementById('stat-total-bookings').textContent = bookings.length;
-            document.getElementById('stat-with-food').textContent = bookings.filter(b => !b.tableOnly).length;
-            document.getElementById('stat-table-only').textContent = bookings.filter(b => b.tableOnly).length;
+            document.getElementById('stat-total-bookings').textContent = cloudBookings.length;
+            document.getElementById('stat-with-food').textContent = cloudBookings.filter(b => !b.tableOnly).length;
+            document.getElementById('stat-table-only').textContent = cloudBookings.filter(b => b.tableOnly).length;
 
-            if (bookings.length === 0) {
+            if (cloudBookings.length === 0) {
                 container.innerHTML = `
                     <div class="text-center py-14 text-stone-400">
                         <i class="fa-regular fa-clipboard text-4xl text-stone-600 mb-3 block"></i>
                         <p class="font-bold text-base text-stone-300">لا توجد حجوزات أو طلبات مسجلة حالياً</p>
-                        <p class="text-xs mt-1">عندما يقوم أي زبون بالحجز من الموقع ستظهر تفاصيله هنا فوراً.</p>
+                        <p class="text-xs mt-1">عندما يقوم أي زبون بالحجز من أي هاتف أو متصفح ستظهر تفاصيله هنا فوراً.</p>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = bookings.map(b => {
+            container.innerHTML = cloudBookings.map(b => {
                 const statusBadge = b.status === 'جديد'
                     ? 'bg-ember-600/20 text-ember-400 border-ember-500/40'
                     : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
@@ -1637,15 +1938,15 @@
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <a href="https://wa.me/972${b.phone.replace(/^0/, '').replace(/\D/g, '')}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition" title="مراسلة الزبون واتساب">
+                                <a href="https://wa.me/972${String(b.phone).replace(/^0/, '').replace(/\D/g, '')}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition" title="مراسلة الزبون واتساب">
                                     <i class="fa-brands fa-whatsapp"></i> واتساب
                                 </a>
                                 ${b.status === 'جديد' ? `
-                                    <button onclick="markBookingConfirmed(${b.id})" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 text-xs font-extrabold transition">
+                                    <button onclick="markBookingConfirmed('${b.docId}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 text-xs font-extrabold transition">
                                         تأكيد الاستلام
                                     </button>
                                 ` : ''}
-                                <button onclick="deleteBooking(${b.id})" class="p-2 rounded-xl bg-charcoal-800 hover:bg-ember-600/20 text-stone-400 hover:text-ember-400 transition" title="حذف السجل">
+                                <button onclick="deleteBooking('${b.docId}')" class="p-2 rounded-xl bg-charcoal-800 hover:bg-ember-600/20 text-stone-400 hover:text-ember-400 transition" title="حذف السجل">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                 </button>
                             </div>
@@ -1656,26 +1957,32 @@
             }).join('');
         }
 
-        function markBookingConfirmed(id) {
-            const bookings = getBookings().map(b => b.id === id ? { ...b, status: 'تم الاستلام' } : b);
-            localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(bookings));
-            renderAdminBookings();
-            syncOwnerUI();
-            showToast("تم تأكيد استلام الطلب بنجاح.");
-        }
+        window.markBookingConfirmed = async function(docId) {
+            if (!db || !currentUser) return;
+            try {
+                const bookingRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', docId);
+                await updateDoc(bookingRef, { status: 'تم الاستلام', popupAcknowledged: true });
+                showToast("تم تأكيد استلام الطلب بنجاح.");
+            } catch (err) {
+                console.error('Error confirming booking:', err);
+            }
+        };
 
-        function deleteBooking(id) {
-            const bookings = getBookings().filter(b => b.id !== id);
-            localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(bookings));
-            renderAdminBookings();
-            syncOwnerUI();
-            showToast("تم حذف السجل من القائمة.");
-        }
+        window.deleteBooking = async function(docId) {
+            if (!db || !currentUser) return;
+            try {
+                const bookingRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', docId);
+                await deleteDoc(bookingRef);
+                showToast("تم حذف السجل من القائمة.");
+            } catch (err) {
+                console.error('Error deleting booking:', err);
+            }
+        };
 
-        function toggleMobileMenu() {
+        window.toggleMobileMenu = function() {
             const menu = document.getElementById('mobile-menu');
             menu.classList.toggle('hidden');
-        }
+        };
 
         let toastTimeout;
         function showToast(msg) {
